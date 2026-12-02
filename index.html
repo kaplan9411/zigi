@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FF7A45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="האקדמיה של זיגי">
+<title>האקדמיה של זיגי</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mischievous little alien teacher — funny, warm, short sentences, gendered address to the player
+   IDEA: Zigi, an alien who crash-landed on the "planet of learning" and needs stars to fix his spaceship
+   PICTURE: Zigi (original 3-eyed green alien), boy/girl smileys, SVG pizzas, bars, shapes, angles, compass
+   COLOUR and TYPE: night-sky ground with stars, coral header, a colour per subject, thick ink outlines; Rubik + Varela Round
+   LAYOUT: one phone column: welcome → subjects → topics → lesson / quiz → result; keypad beside answer */
+:root{--sky:#132357;--coral:#FF7A45;--tomato:#E63946;--blue:#3A86FF;--ink:#2B1B17;--empty:#FFF3D6;--ok:#2BB673;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--sky);color:var(--ink);font:17px/1.5 "Varela Round","Rubik",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;
+ background-image:radial-gradient(circle at 20px 30px,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle at 82px 74px,rgba(255,255,255,.6) 0 1.1px,transparent 1.6px),radial-gradient(circle at 54px 104px,#FFE48A 0 1.8px,transparent 2.4px),radial-gradient(circle at 104px 16px,rgba(184,243,90,.7) 0 1.3px,transparent 1.8px),radial-gradient(ellipse at 85% 0%,#2A3F86 0,transparent 60%);
+ background-size:120px 120px,120px 120px,120px 120px,120px 120px,100% 100%;background-attachment:fixed}
+.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header.top{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--coral);color:#fff;z-index:2}
+header.top::after{content:"";position:absolute;inset:auto 0 -9px 0;height:10px;background:radial-gradient(circle at 12px 0,var(--coral) 11px,transparent 12px) 0 0/24px 10px repeat-x}
+.ttl{flex:1;font:800 20px/1.1 Rubik,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;font:700 16px Rubik,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.pill svg{width:22px;height:22px}
+.ib{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font:800 20px Rubik;color:var(--ink);cursor:pointer;touch-action:manipulation;padding:0;flex:none}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 14px max(16px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.screen{display:none}.screen.on{display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{font-family:Rubik,sans-serif;margin:0;line-height:1.15}
+h2{font-size:23px;font-weight:800}h3{font-size:19px;font-weight:700}
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.sm{font-size:14px;opacity:.8}
+.btn{font:700 17px Rubik,sans-serif;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;min-height:48px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus{outline:none}.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:disabled{cursor:default}
+.btn.red{background:var(--tomato);color:#fff}.btn.green{background:var(--ok);color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn.sb{min-height:42px;font-size:15px;padding:6px 10px}
+.row{display:flex;gap:10px}.grow{flex:1}.full{width:100%}
+.credit{text-align:center;font-size:14px;margin:4px 0 8px;color:#fff;opacity:.8}
+/* fractions + math text */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .1em;font-family:Rubik,sans-serif;font-weight:700}
+.fr>span{padding:0 .2em}.fr>span+span{border-top:.09em solid currentColor}
+.mx{display:inline-flex;align-items:center;gap:.06em}
+.ex{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.28em;vertical-align:middle}
+.bigx{font-size:27px;text-align:center;margin:4px 0}
+.viz{max-width:100%;height:auto;display:block}
+.viz text{direction:ltr;unicode-bidi:embed}
+.svt{font:700 18px Rubik,sans-serif;fill:#E63946}.svc{font:700 14px Rubik,sans-serif;fill:#2B1B17}
+.vrow{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin:6px 0;font-size:22px;flex-wrap:wrap}
+.fg{margin:0;display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;direction:rtl}
+.chips{display:flex;gap:8px;justify-content:center;direction:ltr;margin:6px 0}
+.chip{font:800 22px Rubik;border:3px solid var(--ink);border-radius:12px;padding:4px 14px;background:var(--empty)}
+.chip.no{opacity:.45;text-decoration:line-through}.chip.hit{background:var(--ok);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}
+.tag{background:var(--empty);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;font-size:15px}
+.facts{list-style:none;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:6px}
+.facts li{background:var(--empty);border-radius:12px;padding:6px 10px;font-size:16px;line-height:1.4}
+.mapg{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px;background:#BFE6A8;border:3px solid var(--ink);border-radius:14px;padding:6px;direction:ltr}
+.mapg span{display:grid;place-items:center;font-size:30px;border-radius:8px}.mapg span.c{background:#fff8}
+/* mascot + avatars */
+.mascot{width:78px;flex:none}.mascot.sm{width:50px}.mascot.big{width:110px;margin:0 auto}
+.msvg{display:block;width:100%;height:auto;overflow:visible}
+.mascot .mouth{transform-box:fill-box;transform-origin:center}
+.mascot.sad .mouth{transform:scaleY(-1)}
+.mascot.bob .msvg{animation:bob 2.4s ease-in-out infinite}
+.mascot.hop .msvg{animation:hop .55s}
+.mascot.shake .msvg{animation:shake .45s}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes hop{30%{transform:translateY(-16px) rotate(8deg) scale(1.08)}60%{transform:translateY(0) rotate(-5deg)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.hero{display:flex;gap:12px;align-items:center}
+.bubble{position:relative;flex:1;background:var(--empty);border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px;font-size:16px;line-height:1.4;min-height:62px}
+.bubble::before{content:"";position:absolute;right:-11px;top:22px;border:9px solid transparent;border-left-color:var(--ink);border-right:0}
+/* welcome */
+.wform{display:flex;flex-direction:column;gap:12px}
+.lbl{font:700 17px Rubik,sans-serif}
+#nameIn{font:700 22px "Varela Round",Rubik,sans-serif;text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;width:100%;background:var(--empty);color:var(--ink);-webkit-user-select:text;user-select:text}
+#nameIn:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(58,134,255,.25)}
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:20px;font:800 20px Rubik}
+.gbtn svg{width:76px;height:76px}
+.gbtn.sel{background:#FFE48A;box-shadow:0 0 0 4px var(--coral),0 4px 0 var(--ink)}
+.prevp{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 12px 4px 6px;border-radius:999px;font-size:16px}
+.pchip svg{width:30px;height:30px}
+/* subjects */
+.rank{display:flex;flex-direction:column;gap:8px}
+.meter{height:16px;border:2.5px solid var(--ink);border-radius:999px;background:var(--empty);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--tomato),#FFC93C);border-radius:999px;transition:width .6s}
+.subjs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.subj{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-top:12px solid var(--wc);border-radius:22px;text-align:center}
+.subj .sico{font-size:42px;line-height:1}
+.subj b{font:800 19px Rubik}.subj .sm{font-size:13px}
+.subj .meter{width:100%;height:12px}
+/* worlds */
+.worlds{display:flex;flex-direction:column;gap:12px}
+.world{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-inline-start:12px solid var(--wc)}
+.wico{width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:var(--empty);display:grid;place-items:center;font-size:28px}
+.wst{font-size:20px;letter-spacing:2px;color:#F5A800;line-height:1.2}.wst .e{color:#d8d0c0}
+.wbtns{display:flex;flex-direction:column;gap:8px}
+/* learn */
+.ldots{display:flex;gap:6px;justify-content:center}
+.ldots i{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--ink)}.ldots i.on{background:var(--coral);width:24px;border-radius:6px}
+.lcard{display:flex;flex-direction:column;gap:8px}
+.ltext{font-size:17px;line-height:1.6}.ltext .ex{font-size:20px}
+.steps{margin:0;padding-inline-start:26px;display:flex;flex-direction:column;gap:8px;font-size:17px}
+.steps li{background:var(--empty);border-radius:12px;padding:8px 10px}
+#lSteps li:last-child{animation:pop .35s}
+.steps li .ex{font-size:21px}
+.steps li::marker{font:800 18px Rubik;color:var(--tomato)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:8px}
+.qdots{flex:1;display:flex;gap:4px}
+.qdots i{flex:1;height:10px;border-radius:6px;background:#fff;border:2px solid var(--ink)}
+.qdots i.cur{background:var(--blue)}.qdots i.ok{background:var(--ok)}.qdots i.bad{background:var(--tomato)}
+.streak{background:#FFE1A8}
+.qcard{display:flex;flex-direction:column;gap:8px}
+.qhead{display:flex;gap:10px;align-items:center}
+.qp{flex:1;font-size:18px;line-height:1.55}.qp .ex{font-size:21px}
+.qviz{display:flex;justify-content:center}.qviz:empty{display:none}
+.qexpr{font-size:32px;text-align:center}.qexpr:empty{display:none}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts.one{grid-template-columns:1fr}
+.opt{font-size:25px;min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center}
+.opt.txt{font-size:17px;min-height:58px;line-height:1.3;padding:8px 12px}
+.opt.ok{background:var(--ok);color:#fff}.opt.no{background:var(--tomato);color:#fff;animation:shake .4s}
+.opt.gone{opacity:.22}
+.kp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center}
+.kdisp{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 6px}
+.slots{display:flex;flex-direction:column;align-items:center}
+.slot{width:86px;height:50px;font:800 30px Rubik,sans-serif;border:3px dashed #b9ad9a;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation;padding:0}
+.slot.act{border:3px solid var(--blue);box-shadow:0 0 0 4px rgba(58,134,255,.25)}
+.fbar{display:block;width:100px;height:5px;background:var(--ink);border-radius:3px;margin:6px 0}
+.ktip{font-size:12.5px;text-align:center;opacity:.75;line-height:1.3}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;direction:ltr}
+.key{min-height:46px;font-size:22px;padding:0;box-shadow:0 3px 0 var(--ink);border-radius:13px}
+.key.fn{background:var(--empty);font-size:20px}
+/* sheet + toast */
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:19}
+.dim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:min(520px,100%);background:#fff;border:3px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));transition:transform .3s cubic-bezier(.2,.9,.3,1.15);max-height:82dvh;overflow:auto;z-index:20;display:flex;flex-direction:column;gap:10px}
+.sheet.show{transform:translate(-50%,0)}
+.shead{display:flex;gap:10px;align-items:center}
+.sans{font-size:18px;background:#E6F7EE;border:2.5px solid var(--ok);border-radius:14px;padding:8px 12px}.sans .ex{font-size:24px}
+.toast{position:fixed;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);background:var(--ink);color:#fff;font:700 20px/1.35 Rubik,sans-serif;padding:10px 18px;border-radius:18px;opacity:0;pointer-events:none;transition:.25s;z-index:30;text-align:center;max-width:92vw;border:2px solid #fff}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .ex{font-size:20px}
+/* result */
+.res{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.rstars{font-size:54px;letter-spacing:6px;color:#F5A800;line-height:1}.rstars span{display:inline-block;animation:star .5s both}.rstars .e{color:#d8d0c0}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.3)}}
+.rnum{display:flex;gap:14px;justify-content:center}
+.rnum div{background:var(--empty);border:2.5px solid var(--ink);border-radius:16px;padding:8px 16px;display:flex;flex-direction:column}
+.rnum b{font:800 28px Rubik,sans-serif}.rnum span{font-size:14px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@media (max-width:370px){.qexpr{font-size:28px}.slot{width:72px}.fbar{width:84px}.key{min-height:42px}.subj b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <button class="ib" id="backBtn" aria-label="חזרה" hidden>→</button>
+ <div class="ttl" id="ttl">האקדמיה של זיגי 👽</div>
+ <div class="pill" id="starPill" hidden></div>
+ <button class="ib" id="snd" aria-label="צליל">🔊</button>
+</header>
+<main id="main">
+<section class="screen on" id="sWel">
+ <div class="card hero"><div class="mascot bob" id="mWel"></div><div class="bubble">היי! אני זיגי 👽<br>נחתתי בטעות בכוכב הלמידה. מי את או אתה?</div></div>
+ <div class="card wform">
+  <label class="lbl" for="nameIn">איך קוראים לך?</label>
+  <input id="nameIn" maxlength="14" placeholder="השם שלי ✏️" autocomplete="off" enterkeyhint="done">
+  <div class="lbl">אני…</div>
+  <div class="gpick" id="gpick"></div>
+  <div id="prevWrap" hidden><div class="lbl" style="margin-bottom:6px">כבר שיחקו כאן:</div><div class="prevp" id="prevP"></div></div>
+  <button class="btn red full" id="goBtn">יאללה! 🚀</button>
+ </div>
+ <p class="credit">המשחק הוכן על ידי אמילי המלכה 👑</p>
+</section>
+
+<section class="screen" id="sSubj">
+ <div class="card hero"><div class="mascot bob" id="mSubj"></div><div class="bubble" id="bubble"></div></div>
+ <div class="card rank"><div><h3 id="rankName"></h3><div class="sm" id="rankNext"></div></div><div class="meter"><i id="rankBar"></i></div></div>
+ <div class="subjs" id="subjs"></div>
+ <button class="btn" id="switchP">👤 החלפת שחקן</button>
+ <p class="credit">המשחק הוכן על ידי אמילי המלכה 👑</p>
+</section>
+
+<section class="screen" id="sWorlds"><div class="worlds" id="worlds"></div></section>
+
+<section class="screen" id="sLearn">
+ <div class="ldots" id="lDots"></div>
+ <div class="card lcard">
+  <h2 id="lTitle"></h2>
+  <div id="lViz"></div>
+  <div class="ltext" id="lText"></div>
+  <ol class="steps" id="lSteps"></ol>
+  <button class="btn blue" id="stepBtn">הצעד הבא 👇</button>
+ </div>
+ <div class="row"><button class="btn" id="lPrev">→ הקודם</button><button class="btn red grow" id="lNext">הבא ←</button></div>
+</section>
+
+<section class="screen" id="sQuiz">
+ <div class="qtop"><div class="qdots" id="qDots"></div><div class="pill streak" id="qStreak" hidden></div><div class="pill" id="qScore">0</div></div>
+ <div class="card qcard">
+  <div class="qhead"><div class="mascot sm" id="mQuiz"></div><div class="qp" id="qPrompt"></div></div>
+  <div class="qviz" id="qViz"></div>
+  <div class="qexpr" id="qExpr"></div>
+ </div>
+ <div class="opts" id="qOpts"></div>
+ <div class="kp" id="qKP">
+  <div class="kdisp">
+   <div class="slots"><button class="slot act" id="slN"></button><i class="fbar" id="fbar"></i><button class="slot" id="slD"></button></div>
+   <div class="ktip" id="ktip"></div>
+  </div>
+  <div class="keys" id="keys"></div>
+ </div>
+ <div class="row"><button class="btn" id="hintBtn">💡 רמז</button><button class="btn green grow" id="checkBtn">בדיקה ✓</button></div>
+</section>
+
+<section class="screen" id="sRes">
+ <div class="card res">
+  <div class="mascot big bob" id="mRes"></div>
+  <h2 id="rTitle"></h2>
+  <div class="rstars" id="rStars"></div>
+  <div class="rnum"><div><b id="rCorrect"></b><span>תשובות נכונות</span></div><div><b id="rScore"></b><span>נקודות</span></div></div>
+  <div class="sm" id="rBest"></div>
+ </div>
+ <div class="row"><button class="btn" id="rHome">📚 לנושאים</button><button class="btn red grow" id="rAgain">🔁 עוד סיבוב</button></div>
+ <button class="btn blue" id="rNextW" hidden></button>
+</section>
+</main>
+</div>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet">
+ <div class="shead"><div class="mascot sm sad" id="mSheet"></div><h3 id="shTitle"></h3></div>
+ <div class="sans">התשובה הנכונה: <span id="shAns"></span></div>
+ <ol class="steps" id="shSteps"></ol>
+ <button class="btn red full" id="shNext">הבנתי, ממשיכים ←</button>
+</div>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const simp=(n,d)=>{const g=gcd(n,d);return[n/g,d/g]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A='#E63946',B='#3A86FF',E='#FFF3D6';
+
+/* ---------- player + gendered text ---------- */
+let P=null;
+const G=s=>String(s).replace(/\[([^|\[\]]*)\|([^\[\]]*)\]/g,(m,f,ma)=>P&&P.g==='m'?ma:f).replace(/\{name\}/g,P?esc(P.name):'');
+const H=(el,html)=>{(typeof el==='string'?$(el):el).innerHTML=G(html)};
+
+/* ---------- math text helpers ---------- */
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const M=(w,n,d)=>`<span class="mx">${w}${F(n,d)}</span>`;
+const X=s=>`<span class="ex" dir="ltr">${s}</span>`;
+const bigx=s=>`<div class="bigx">${X(s)}</div>`;
+const fv=(n,d)=>d===1?`${n}`:F(n,d);
+function nice(n,d){[n,d]=simp(n,d);if(d===1)return`${n}`;if(n>d)return`${F(n,d)} = ${M(Math.floor(n/d),n%d,d)}`;return F(n,d)}
+function tail(n,d){const[a,b]=simp(n,d),p=[];if(b!==d)p.push(fv(a,b));if(a>b&&b>1)p.push(M(Math.floor(a/b),a%b,b));return p.map(x=>' = '+x).join('')}
+function rn(d){for(;;){const n=ri(1,d-1);if(gcd(n,d)===1)return n}}
+function rf(a,b){const d=ri(a,b);return[rn(d),d]}
+function pairD(){const D=[2,3,4,5,6,8,10,12];for(;;){const b=pick(D),d=pick(D);if(b!==d&&lcm(b,d)<=24)return[b,d]}}
+const cv=(n,b,L)=>b===L?X(F(n,b)):X(`${F(n,b)} = ${F(n*L/b,L)}`);
+const fillN=(n,d,c=A)=>Array.from({length:d},(_,i)=>i<n?c:E);
+const tags=a=>`<div class="tags">${a.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+const facts=a=>`<ul class="facts">${a.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+const fig=(svg,l)=>`<figure class="fg">${svg}<figcaption>${l}</figcaption></figure>`;
+
+/* ---------- drawings ---------- */
+function pizza(n,d,size=120,col=A){const r=size/2-4,c=size/2;let s=`<svg class="viz" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+ if(d===1)s+=`<circle cx="${c}" cy="${c}" r="${r}" fill="${n?col:E}" stroke="#2B1B17" stroke-width="3"/>`;
+ else for(let i=0;i<d;i++){const a0=(-90+360*i/d)*Math.PI/180,a1=(-90+360*(i+1)/d)*Math.PI/180;
+  s+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)}Z" fill="${i<n?col:E}" stroke="#2B1B17" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(i<n){const am=(a0+a1)/2;s+=`<circle cx="${(c+r*.6*Math.cos(am)).toFixed(1)}" cy="${(c+r*.6*Math.sin(am)).toFixed(1)}" r="${Math.max(2,r*.09).toFixed(1)}" fill="#FFD95A" opacity=".85"/>`}}
+ return s+`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#F4A259" stroke-width="3"/></svg>`}
+function bar(cols,w=220,h=30){const d=cols.length,cw=(w-6)/d;let s=`<svg class="viz" width="${w}" height="${h+6}" viewBox="0 0 ${w} ${h+6}">`;
+ cols.forEach((c,i)=>s+=`<rect x="${(3+i*cw).toFixed(1)}" y="3" width="${cw.toFixed(1)}" height="${h}" rx="2" fill="${c}" stroke="#2B1B17" stroke-width="2.5"/>`);return s+'</svg>'}
+function area(cn,cd,rn_,rd,w=210,h=130){const cw=(w-6)/cd,rh=(h-6)/rd;let s=`<svg class="viz" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+ for(let r=0;r<rd;r++)for(let c=0;c<cd;c++){const inC=c<cn,inR=r<rn_;s+=`<rect x="${(3+c*cw).toFixed(1)}" y="${(3+r*rh).toFixed(1)}" width="${cw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${inC&&inR?A:inC?'#CFE0FF':E}" stroke="#2B1B17" stroke-width="2.5"/>`}
+ return s+'</svg>'}
+const SH={tri:[[70,6],[120,92],[20,92]],tright:[[22,8],[22,92],[126,92]],tobt:[[8,88],[132,88],[40,62]],tiso:[[70,6],[106,92],[34,92]],square:[[28,8],[112,8],[112,92],[28,92]],rect:[[8,24],[132,24],[132,80],[8,80]],para:[[38,16],[132,16],[102,86],[8,86]],rhombus:[[70,4],[124,50],[70,96],[16,50]],trap:[[44,16],[98,16],[132,86],[8,86]],kite:[[70,4],[104,32],[70,96],[36,32]]};
+function regPts(n){const p=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n+(n%2?0:Math.PI/n);p.push([70+46*Math.cos(a),52+46*Math.sin(a)])}return p}
+function shp(t,w=140,fill='#CFE0FF'){let s=`<svg class="viz" width="${w}" height="${Math.round(w*100/140)}" viewBox="0 0 140 100">`;
+ if(t==='circle')s+=`<circle cx="70" cy="50" r="44" fill="${fill}" stroke="#2B1B17" stroke-width="3"/>`;
+ else{const pts=typeof t==='number'?regPts(t):SH[t];s+=`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="#2B1B17" stroke-width="3" stroke-linejoin="round"/>`}
+ if(t==='tright')s+=`<path d="M22 80 H34 V92" fill="none" stroke="#2B1B17" stroke-width="2.5"/>`;
+ return s+'</svg>'}
+function angSVG(d,label=true){const r=d*Math.PI/180,vx=80,vy=86,L=68,ex=vx+L*Math.cos(r),ey=vy-L*Math.sin(r),ax=vx+24*Math.cos(r),ay=vy-24*Math.sin(r);
+ let s=`<svg class="viz" width="160" height="100" viewBox="0 0 160 100"><line x1="${vx}" y1="${vy}" x2="${vx+L}" y2="${vy}" stroke="#2B1B17" stroke-width="4" stroke-linecap="round"/><line x1="${vx}" y1="${vy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#2B1B17" stroke-width="4" stroke-linecap="round"/>`;
+ s+=d===90?`<path d="M${vx+16} ${vy} V${vy-16} H${vx}" fill="none" stroke="#E63946" stroke-width="3"/>`:`<path d="M${vx+24} ${vy} A24 24 0 0 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="#E63946" stroke-width="3"/>`;
+ if(label){const lx=vx+44*Math.cos(r/2),ly=vy-44*Math.sin(r/2)+6;s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="svt">${d}°</text>`}
+ return s+`<circle cx="${vx}" cy="${vy}" r="4" fill="#2B1B17"/></svg>`}
+function rectL(a,b){const k=Math.min(130/a,70/b),W=a*k,Hh=b*k,x=20,y=8,h=Math.round(Hh+40);
+ return `<svg class="viz" width="200" height="${h}" viewBox="0 0 200 ${h}"><rect x="${x}" y="${y}" width="${W.toFixed(1)}" height="${Hh.toFixed(1)}" fill="#CFE0FF" stroke="#2B1B17" stroke-width="3"/><text x="${(x+W/2).toFixed(1)}" y="${(y+Hh+26).toFixed(1)}" text-anchor="middle" class="svt">${a}</text><text x="${(x+W+8).toFixed(1)}" y="${(y+Hh/2+6).toFixed(1)}" class="svt">${b}</text></svg>`}
+function triBH(b,hh,para=false){const k=Math.min(140/(para?b*1.3:b),80/hh),W=b*k,Hh=hh*k,x=14,y=8,h=Math.round(Hh+40),off=para?W*.3:W*.35;
+ const pts=para?`${x},${y+Hh} ${x+W},${y+Hh} ${x+W+off},${y} ${x+off},${y}`:`${x},${y+Hh} ${x+W},${y+Hh} ${x+off},${y}`;
+ return `<svg class="viz" width="${Math.round(W+(para?off:0)+50)}" height="${h}" viewBox="0 0 ${Math.round(W+(para?off:0)+50)} ${h}"><polygon points="${pts}" fill="#CFE0FF" stroke="#2B1B17" stroke-width="3" stroke-linejoin="round"/><line x1="${x+off}" y1="${y}" x2="${x+off}" y2="${y+Hh}" stroke="#E63946" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M${x+off} ${y+Hh-10} h10 v10" fill="none" stroke="#E63946" stroke-width="2"/><text x="${(x+W/2).toFixed(1)}" y="${(y+Hh+26).toFixed(1)}" text-anchor="middle" class="svt">${b}</text><text x="${(x+off+6).toFixed(1)}" y="${(y+Hh/2+6).toFixed(1)}" class="svt">${hh}</text></svg>`}
+function compass(sz=150){return `<svg class="viz" width="${sz}" height="${Math.round(sz*130/170)}" viewBox="0 0 170 130"><circle cx="85" cy="66" r="38" fill="#fff" stroke="#2B1B17" stroke-width="3"/><polygon points="85,32 92,66 85,100 78,66" fill="#2B1B17"/><polygon points="85,32 92,66 78,66" fill="#E63946"/><polygon points="51,66 85,59 119,66 85,73" fill="#9DB0D0"/><circle cx="85" cy="66" r="4" fill="#fff" stroke="#2B1B17" stroke-width="2"/><text x="85" y="22" text-anchor="middle" class="svc">צפון</text><text x="85" y="124" text-anchor="middle" class="svc">דרום</text><text x="128" y="71" class="svc">מזרח</text><text x="42" y="71" text-anchor="end" class="svc">מערב</text></svg>`}
+const MASCOT=`<svg viewBox="0 0 100 112" class="msvg" aria-hidden="true"><path d="M38 28 Q32 16 28 8" fill="none" stroke="#2B1B17" stroke-width="3.5" stroke-linecap="round"/><path d="M62 28 Q68 16 72 8" fill="none" stroke="#2B1B17" stroke-width="3.5" stroke-linecap="round"/><circle cx="27" cy="7" r="6" fill="#FFE04A" stroke="#2B1B17" stroke-width="3"/><circle cx="73" cy="7" r="6" fill="#FF7A45" stroke="#2B1B17" stroke-width="3"/><ellipse cx="14" cy="70" rx="8" ry="12" transform="rotate(25 14 70)" fill="#8EDB4F" stroke="#2B1B17" stroke-width="3.5"/><ellipse cx="86" cy="70" rx="8" ry="12" transform="rotate(-25 86 70)" fill="#8EDB4F" stroke="#2B1B17" stroke-width="3.5"/><ellipse cx="36" cy="104" rx="11" ry="6" fill="#6FBF3A" stroke="#2B1B17" stroke-width="3.5"/><ellipse cx="64" cy="104" rx="11" ry="6" fill="#6FBF3A" stroke="#2B1B17" stroke-width="3.5"/><path d="M50 24 C76 24 88 44 88 66 C88 88 72 102 50 102 C28 102 12 88 12 66 C12 44 24 24 50 24 Z" fill="#9BE15D" stroke="#2B1B17" stroke-width="4"/><ellipse cx="50" cy="84" rx="20" ry="13" fill="#C9F29A"/><circle cx="24" cy="80" r="3.5" fill="#6FBF3A"/><circle cx="78" cy="58" r="3" fill="#6FBF3A"/><circle cx="74" cy="86" r="4" fill="#6FBF3A"/><circle cx="50" cy="48" r="12" fill="#fff" stroke="#2B1B17" stroke-width="3"/><circle cx="51" cy="49" r="6" fill="#2B1B17"/><circle cx="53" cy="46" r="2" fill="#fff"/><circle cx="29" cy="56" r="7.5" fill="#fff" stroke="#2B1B17" stroke-width="3"/><circle cx="30" cy="57" r="3.5" fill="#2B1B17"/><circle cx="71" cy="56" r="7.5" fill="#fff" stroke="#2B1B17" stroke-width="3"/><circle cx="72" cy="57" r="3.5" fill="#2B1B17"/><circle cx="24" cy="68" r="4" fill="#FF8FA3" opacity=".75"/><circle cx="76" cy="68" r="4" fill="#FF8FA3" opacity=".75"/><g class="mouth"><path d="M37 70 Q50 82 63 70" fill="#7A2E3A" stroke="#2B1B17" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 72.5 L47 78 L49 73.6 Z" fill="#fff"/></g></svg>`;
+document.querySelectorAll('.mascot').forEach(m=>m.innerHTML=MASCOT);
+const FACE=`<circle cx="38" cy="48" r="5.5" fill="#2B1B17"/><circle cx="62" cy="48" r="5.5" fill="#2B1B17"/><circle cx="40" cy="46" r="1.8" fill="#fff"/><circle cx="64" cy="46" r="1.8" fill="#fff"/><circle cx="29" cy="60" r="5" fill="#FF8FA3" opacity=".7"/><circle cx="71" cy="60" r="5" fill="#FF8FA3" opacity=".7"/><path d="M36 62 Q50 76 64 62" fill="none" stroke="#2B1B17" stroke-width="4" stroke-linecap="round"/>`;
+const pent=(cx,cy,r)=>{const p=[];for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return`<polygon points="${p.join(' ')}" fill="#2B1B17"/>`};
+const BOY=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2B1B17" stroke-width="4"/>${pent(50,15,8)}${pent(15,52,7)}${pent(85,52,7)}${pent(30,86,6)}${pent(70,86,6)}${FACE}</svg>`;
+const GIRL=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 6 C82 6 97 28 95 52 C93 78 74 94 50 94 C30 94 17 86 12 74 C9 64 20 61 27 63 C35 65 39 57 33 51 C25 43 6 46 6 36 C6 18 28 6 52 6 Z" fill="#F6D7A7" stroke="#2B1B17" stroke-width="4" stroke-linejoin="round"/><circle cx="30" cy="22" r="7" fill="#E63946"/><circle cx="52" cy="15" r="6.5" fill="#FFC93C"/><circle cx="74" cy="21" r="7" fill="#3A86FF"/><circle cx="87" cy="42" r="6" fill="#2BB673"/><circle cx="80" cy="76" r="6" fill="#B06AE8"/><g transform="translate(10 4)">${FACE}</g></svg>`;
+const AV=g=>g==='m'?BOY:GIRL;
+
+/* ---------- generic question builders ---------- */
+function mcF(c,ds){const out=[{h:X(F(c[0],c[1])),ok:true}],seen=[c[0]/c[1]];const has=v=>seen.some(s=>Math.abs(s-v)<1e-9);
+ for(const[n,d]of ds){if(out.length>=4)break;if(n<=0||d<=0)continue;const v=n/d;if(has(v))continue;seen.push(v);out.push({h:X(fv(n,d)),ok:false})}
+ let g=0;while(out.length<4&&g++<60){const d=ri(2,12),n=ri(1,d+2),v=n/d;if(has(v))continue;seen.push(v);out.push({h:X(F(n,d)),ok:false})}
+ return shuffle(out)}
+function mcN(c,ds){const out=[{h:`${c}`,ok:true}],seen=new Set([c]);for(const v of ds){if(out.length>=4)break;if(v>0&&!seen.has(v)){seen.add(v);out.push({h:`${v}`,ok:false})}}
+ let g=0;while(out.length<4&&g++<60){const v=c+ri(-6,8);if(v>0&&!seen.has(v)){seen.add(v);out.push({h:`${v}`,ok:false})}}return shuffle(out)}
+const mcT=(c,ws)=>shuffle([{h:c,ok:true,t:1},...ws.map(w=>({h:w,ok:false,t:1}))]);
+const fromBank=(bank,tag)=>bank.map((b,i)=>()=>({k:tag+i,type:'mc',p:b[0],opts:mcT(b[1][0],b[1].slice(1)),ans:b[1][0],x:[b[2]],v:b[3]||''}));
+
+/* ---------- MATH: fractions ---------- */
+function g1a(){const d=pick([3,4,5,6,8]),n=ri(1,d-1);
+ return{k:`a${n}/${d}`,type:'mc',p:'איזה חלק מהפיצה צבוע באדום? 🍕',v:pizza(n,d,130),opts:mcF([n,d],[[d-n,d],[n,d+1],[d,n],[n+1,d]]),a:[n,d],
+ x:[`הפיצה חתוכה ל-<b>${d}</b> פרוסות — זה המכנה (למטה).`,`<b>${n}</b> פרוסות אדומות — זה המונה (למעלה).`,`לכן: ${X(F(n,d))}`],h:'[ספרי|ספור] כמה פרוסות יש בסך הכל, וכמה מהן אדומות'}}
+function g1b(){const[n,d]=rf(2,6),k=ri(2,5),D=d*k;
+ return{k:`b${n}/${d}/${k}`,type:'kp',mode:'num',p:'[השלימי|השלם] את המונה החסר:',e:`${F(n,d)} = ${F('?',D)}`,a:[n*k,1],
+ x:[`המכנה ${d} הפך ל-${D}. כפלנו ב-<b>${k}</b>: ${X(`${d} × ${k} = ${D}`)}`,`גם את המונה כופלים ב-${k}: ${X(`${n} × ${k} = ${n*k}`)}`,X(`${F(n,d)} = ${F(n*k,D)}`)],h:`בכמה צריך לכפול את ${d} כדי לקבל ${D}?`}}
+function g1c(){const[n,d]=rf(2,9),k=ri(2,5);
+ return{k:`c${n}/${d}/${k}`,type:'kp',mode:'frac',simplest:true,p:'[צמצמי|צמצם] את השבר עד הסוף: ✂️',e:F(n*k,d*k),a:[n,d],
+ x:[`גם ${n*k} וגם ${d*k} מתחלקים ב-<b>${k}</b>.`,`${X(`${n*k} ÷ ${k} = ${n}`)} , ${X(`${d*k} ÷ ${k} = ${d}`)}`,X(`${F(n*k,d*k)} = ${F(n,d)}`)],h:'[חפשי|חפש] מספר שמחלק גם את המונה וגם את המכנה'}}
+function g1d(){const[n,d]=rf(2,6),k=ri(2,4);
+ return{k:`d${n}/${d}/${k}`,type:'mc',p:`איזה שבר <b>שווה</b> ל-${X(F(n,d))} ?`,opts:mcF([n*k,d*k],[[n+k,d+k],[n*k,d+k],[n+1,d*k],[n,d*k]]),a:[n*k,d*k],
+ x:[`מרחיבים: כופלים את המונה <b>ואת</b> המכנה באותו מספר — ${k}.`,X(`${F(n,d)} = ${F(`${n}×${k}`,`${d}×${k}`)} = ${F(n*k,d*k)}`)],h:'הרחבה = כופלים למעלה ולמטה באותו מספר'}}
+function g2a(){const[b,d]=pairD(),L=lcm(b,d),mx=Math.max(b,d),mn=Math.min(b,d);const m=[];for(let x=mx;x<=L;x+=mx)m.push(x);
+ return{k:`L${mn}/${mx}`,type:'mc',p:'מה המכנה המשותף <b>הקטן ביותר</b>? 🔎',e:`${F(rn(b),b)} , ${F(rn(d),d)}`,opts:mcN(L,[b*d,L*2,b+d,mx].filter(x=>x!==L)),a:[L,1],ans:`${L}`,
+ x:[`כפולות של ${mx}: ${X(m.join(', '))}`,`המספר הראשון שגם ${mn} מתחלק בו: <b>${L}</b>`],h:`[עברי|עבור] על לוח הכפל של ${mx}`}}
+function g2b(){const[b,d]=pairD(),n1=rn(b),n2=rn(d),L=lcm(b,d),x1=n1*L/b,x2=n2*L/d,big=x1>x2?F(n1,b):F(n2,d);
+ return{k:`C${n1}/${b}/${n2}/${d}`,type:'mc',p:'איזה שבר <b>גדול יותר</b>? ⚖️',e:`${F(n1,b)} ? ${F(n2,d)}`,
+ opts:[{h:X(F(n1,b)),ok:x1>x2},{h:X(F(n2,d)),ok:x2>x1},{h:'הם שווים',ok:false,t:1}],ans:X(big),a:[1,1],
+ x:[`מכנה משותף: <b>${L}</b>`,`${cv(n1,b,L)} , ${cv(n2,d,L)}`,`${X(`${Math.max(x1,x2)} &gt; ${Math.min(x1,x2)}`)} — לכן ${X(big)} גדול יותר`],h:'[הביאי|הבא] את שני השברים לאותו מכנה, ואז [השווי|השווה] את המונים'}}
+function g2c(){const[b,d]=pairD(),n1=rn(b),n2=rn(d),L=lcm(b,d),x1=n1*L/b,x2=n2*L/d,S=x1+x2;
+ return{k:`+${n1}/${b}/${n2}/${d}`,type:'kp',mode:'frac',p:'[חברי|חבר] את השברים: ➕',e:`${F(n1,b)} + ${F(n2,d)} = ?`,a:[S,L],
+ x:[`מכנה משותף: <b>${L}</b>`,`${cv(n1,b,L)} , ${cv(n2,d,L)}`,X(`${F(x1,L)} + ${F(x2,L)} = ${F(S,L)}${tail(S,L)}`)],h:'קודם מכנה משותף, ואז מחברים רק את המונים'}}
+function g2d(){let[b,d]=pairD(),n1=rn(b),n2=rn(d);if(n1/b<n2/d){[b,d]=[d,b];[n1,n2]=[n2,n1]}const L=lcm(b,d),x1=n1*L/b,x2=n2*L/d,R=x1-x2;
+ return{k:`-${n1}/${b}/${n2}/${d}`,type:'kp',mode:'frac',p:'[חסרי|חסר] את השברים: ➖',e:`${F(n1,b)} − ${F(n2,d)} = ?`,a:[R,L],
+ x:[`מכנה משותף: <b>${L}</b>`,`${cv(n1,b,L)} , ${cv(n2,d,L)}`,X(`${F(x1,L)} − ${F(x2,L)} = ${F(R,L)}${tail(R,L)}`)],h:'קודם מכנה משותף, ואז מחסירים רק את המונים'}}
+function g2e(){for(;;){const[b,d]=pairD(),n1=rn(b),n2=rn(d),L=lcm(b,d),x1=n1*L/b,x2=n2*L/d,add=Math.random()<.5;
+ if(add&&x1+x2>L)continue;if(!add&&x1<=x2)continue;const R=add?x1+x2:x1-x2,op=add?'+':'−',f1=X(F(n1,b)),f2=X(F(n2,d));
+ const P_=add?pick([`{name} [אכלה|אכל] ${f1} מהעוגה, ויונתן אכל ${f2} מהעוגה. איזה חלק מהעוגה אכלו ביחד? 🎂`,`תמר צבעה ${f1} מהציור בבוקר, ועוד ${f2} מהציור בערב. איזה חלק מהציור צבעה? 🎨`])
+  :pick([`במגש היו ${f1} פיצה. {name} [אכלה|אכל] ${f2} פיצה. כמה פיצה נשארה? 🍕`,`בבקבוק היו ${f1} ליטר מיץ. יונתן שתה ${f2} ליטר. כמה מיץ נשאר? 🧃`]);
+ return{k:`W${op}${n1}/${b}/${n2}/${d}`,type:'kp',mode:'frac',p:P_,a:[R,L],x:[`התרגיל: ${X(`${F(n1,b)} ${op} ${F(n2,d)}`)}`,`מכנה משותף: <b>${L}</b>`,X(`${F(x1,L)} ${op} ${F(x2,L)} = ${F(R,L)}${tail(R,L)}`)],h:add?'"ביחד" = חיבור. קודם מכנה משותף!':'"נשאר" = חיסור. קודם מכנה משותף!'}}}
+function g3a(){const[a,b]=rf(2,6),[c,d]=rf(2,6),N=a*c,D=b*d;
+ return{k:`x${a}/${b}/${c}/${d}`,type:'kp',mode:'frac',p:'[כפלי|כפול] את השברים: ✖️',e:`${F(a,b)} × ${F(c,d)} = ?`,a:[N,D],
+ x:[`מונה × מונה: ${X(`${a} × ${c} = ${N}`)}`,`מכנה × מכנה: ${X(`${b} × ${d} = ${D}`)}`,X(`${F(N,D)}${tail(N,D)}`)],h:'בכפל לא צריך מכנה משותף! למעלה×למעלה, למטה×למטה'}}
+function g3b(){const w=ri(2,6),[n,d]=rf(3,8);
+ return{k:`y${w}/${n}/${d}`,type:'kp',mode:'frac',p:'[כפלי|כפול]: ✖️',e:`${w} × ${F(n,d)} = ?`,a:[w*n,d],
+ x:[`הופכים את המספר השלם לשבר: ${X(`${w} = ${F(w,1)}`)}`,X(`${F(w,1)} × ${F(n,d)} = ${F(w*n,d)}${tail(w*n,d)}`)],h:`רק המונה מוכפל ב-${w}. המכנה נשאר ${d}`}}
+function g3c(){const[c,d]=pick([[1,2],[1,3],[2,3],[1,4],[3,4]]),[a,b]=rf(2,6),f1=X(F(a,b)),f2=X(F(c,d));
+ const P_=pick([`נשארו ${f1} מגש פיצה. {name} [אכלה|אכל] ${f2} ממה שנשאר. איזה חלק מכל המגש? 🍕`,`לתמר יש ${f1} חפיסת שוקולד. היא נתנה ${f2} ממנה ליונתן. איזה חלק מכל החפיסה קיבל יונתן? 🍫`]);
+ return{k:`z${a}/${b}/${c}/${d}`,type:'kp',mode:'frac',p:P_,a:[a*c,b*d],x:[`<b>"של"</b> / <b>"ממנה"</b> בשברים = כפל! ✖️`,X(`${F(c,d)} × ${F(a,b)} = ${F(c*a,d*b)}${tail(c*a,d*b)}`)],h:'"חלק מתוך חלק" — זה כפל'}}
+function g3d(){const d=pick([2,3,4,5,6,8]),k=ri(2,6),N=d*k,n=rn(d),f=X(F(n,d));
+ const P_=pick([`${f} מתוך ${N} סוכריות הן אדומות. כמה סוכריות אדומות יש? 🍬`,`{name} [קראה|קרא] ${f} מספר של ${N} עמודים. כמה עמודים? 📖`,`${f} מ-${N} הילדים בכיתה אוהבים פיצה. כמה ילדים זה? 🍕`]);
+ return{k:`q${n}/${d}/${N}`,type:'kp',mode:'num',p:P_,a:[n*k,1],x:[`מחלקים ל-${d} חלקים שווים: ${X(`${N} ÷ ${d} = ${k}`)} — זה ${X(F(1,d))} אחד.`,`לוקחים ${n} חלקים: ${X(`${n} × ${k} = ${n*k}`)}`],h:`קודם [תמצאי|תמצא] כמה זה ${X(F(1,d))} (לחלק ב-${d})`}}
+function g3e(){const[a,b]=rf(2,5),[c,d]=rf(2,5);
+ return{k:`m${a}/${b}/${c}/${d}`,type:'mc',p:'מה התוצאה? ✖️',e:`${F(a,b)} × ${F(c,d)}`,opts:mcF([a*c,b*d],[[a+c,b+d],[a*c,b+d],[a*d,b*c],[a+c,b*d]]),a:[a*c,b*d],
+ x:['מונה × מונה ומכנה × מכנה:',X(`${F(`${a}×${c}`,`${b}×${d}`)} = ${F(a*c,b*d)}${tail(a*c,b*d)}`)],h:'אל [תחברי|תחבר]! כופלים למעלה ולמטה'}}
+const PART={2:'חצאים',3:'שלישים',4:'רבעים'};
+function g4a(){const[n,d]=rf(2,9);
+ return{k:`r${n}/${d}`,type:'mc',p:`מה ה<b>הופכי</b> של ${X(F(n,d))} ? 🙃`,opts:mcF([d,n],[[n,d],[1,d],[n+1,d+1],[d+1,n]]),a:[d,n],
+ x:['ההופכי = מחליפים בין המונה למכנה (הופכים את השבר על הראש 🙃)',X(`${F(n,d)} ⟶ ${F(d,n)}`),`בדיקה: ${X(`${F(n,d)} × ${F(d,n)} = 1`)}`],h:'מה שלמטה עולה למעלה, ומה שלמעלה יורד למטה'}}
+function g4b(){const w=ri(2,6),k=ri(2,4);
+ return{k:`h${w}/${k}`,type:'kp',mode:'num',p:`כמה ${PART[k]} יש ב-${w} פיצות? 🍕`,e:`${w} ÷ ${F(1,k)} = ?`,a:[w*k,1],
+ x:[`בכל פיצה יש ${k} ${PART[k]}.`,X(`${w} ÷ ${F(1,k)} = ${w} × ${F(k,1)} = ${w*k}`)],h:`בכל פיצה יש ${k} ${PART[k]}. כמה יש ב-${w} פיצות?`}}
+function g4c(){const[n,d]=rf(2,6),w=ri(2,5);
+ return{k:`v${n}/${d}/${w}`,type:'kp',mode:'frac',p:'[פתרי|פתור] את החילוק: ➗',e:`${F(n,d)} ÷ ${w} = ?`,a:[n,d*w],
+ x:[`ההופכי של ${w} הוא ${X(F(1,w))}`,X(`${F(n,d)} ÷ ${w} = ${F(n,d)} × ${F(1,w)} = ${F(n,d*w)}${tail(n,d*w)}`)],h:`לחלק ב-${w} זה כמו לכפול ב-${X(F(1,w))}`}}
+function g4d(){const[a,b]=rf(2,6),[c,d]=rf(2,6),N=a*d,D=b*c;
+ return{k:`u${a}/${b}/${c}/${d}`,type:'kp',mode:'frac',p:'[פתרי|פתור] את החילוק: ➗',e:`${F(a,b)} ÷ ${F(c,d)} = ?`,a:[N,D],
+ x:['משאירים, הופכים, כופלים 🪄',X(`${F(a,b)} ÷ ${F(c,d)} = ${F(a,b)} × ${F(d,c)}`),X(`= ${F(N,D)}${tail(N,D)}`)],h:'משאירים את הראשון, הופכים את השני, וכופלים'}}
+function g4e(){const b=pick([2,3,4]),m=ri(2,4),a=rn(b),u=b*m,f1=X(F(a,b)),f2=X(F(1,u));
+ const P_=pick([`יש ${f1} ליטר מיץ. כל כוס מחזיקה ${f2} ליטר. כמה כוסות אפשר למלא? 🥤`,`יש ${f1} מטר סרט. כל פרפר דורש ${f2} מטר. כמה פרפרים אפשר להכין? 🎀`]);
+ return{k:`j${a}/${b}/${u}`,type:'kp',mode:'num',p:P_,e:`${F(a,b)} ÷ ${F(1,u)} = ?`,a:[a*m,1],
+ x:['"כמה פעמים נכנס?" = חילוק ➗',X(`${F(a,b)} × ${F(u,1)} = ${F(a*u,b)} = ${a*m}`),`התשובה: <b>${a*m}</b>`],h:'חילוק בשבר = כפל בהופכי שלו'}}
+
+const MATH=[
+{id:'m1',icon:'🍕',name:'מה זה שבר?',desc:'מונה, מכנה, הרחבה וצמצום',color:A,gens:[g1a,g1b,g1c,g1d],n:8,learn:[
+ {t:'מה זה בכלל שבר? 🍕',v:`<div class="vrow">${pizza(3,8,130)}<span class="bigx">${X(F(3,8))}</span></div>`,x:`חתכנו פיצה ל-<b>8</b> פרוסות שוות ולקחנו <b>3</b>.<br>🔻 המספר <b>למטה</b> = <b>מכנה</b> — לכמה חלקים חתכנו.<br>🔺 המספר <b>למעלה</b> = <b>מונה</b> — כמה חלקים לקחנו.<br>טריק לזכור: <b>מ</b>כנה = <b>מ</b>טה 😉`},
+ {t:'הרחבה — יותר פרוסות, אותה פיצה',v:[[1,2],[2,4],[4,8]].map(([n,d])=>`<div class="vrow">${bar(fillN(n,d),200,28)}${X(F(n,d))}</div>`).join(''),x:`כופלים את המונה <b>ואת</b> המכנה <b>באותו מספר</b> — והשבר לא משתנה!<br>${X(`${F(1,2)} = ${F('1×2','2×2')} = ${F(2,4)}`)}<br>כמו לחתוך כל פרוסה לשתיים: יש יותר פרוסות, אבל אותה כמות פיצה.`},
+ {t:'צמצום — ההפך מהרחבה ✂️',v:`<div class="vrow">${bar(fillN(6,8),200,28)}${X(F(6,8))}</div><div class="vrow">${bar(fillN(3,4),200,28)}${X(F(3,4))}</div>`,x:`מחלקים את המונה <b>ואת</b> המכנה <b>באותו מספר</b>.<br>${X(`${F(6,8)} = ${F('6÷2','8÷2')} = ${F(3,4)}`)}<br>ממשיכים לצמצם עד שאין מספר (חוץ מ-1) שמחלק את שניהם.`},
+ {t:'דוגמה: מרחיבים',v:bigx(`${F(3,4)} = ${F('?',12)}`),steps:[`המכנה 4 הפך ל-12. בכמה כפלנו? ${X('4 × 3 = 12')}`,`אז גם את המונה כופלים ב-3: ${X('3 × 3 = 9')}`,`התשובה: ${X(`${F(3,4)} = ${F(9,12)}`)} 🎉`]},
+ {t:'דוגמה: מצמצמים',v:bigx(F(10,15)),steps:['איזה מספר מחלק גם את 10 וגם את 15? <b>5!</b>',`${X('10 ÷ 5 = 2')} , ${X('15 ÷ 5 = 3')}`,`התשובה: ${X(`${F(10,15)} = ${F(2,3)}`)} 🎉`]}]},
+{id:'m2',icon:'🤝',name:'מכנה משותף',desc:'השוואה, חיבור וחיסור שברים',color:'#F4A259',gens:[g2a,g2b,g2c,g2d,g2e],n:8,learn:[
+ {t:'למה צריך מכנה משותף? 🤔',v:`<div class="vrow">${bar(fillN(1,2),200,28)}${X(F(1,2))}</div><div class="vrow">${bar(fillN(1,3,B),200,28)}${X(F(1,3))}</div>`,x:`רוצים לחבר ${X(`${F(1,2)} + ${F(1,3)}`)} ? רגע! הפרוסות בגדלים שונים 😵<br>זה כמו לחבר תפוח ועוד אבטיח 🍎+🍉.<br>קודם חותכים את שניהם לפרוסות <b>באותו גודל</b> — זה ה<b>מכנה המשותף</b>.`},
+ {t:'⚠️ הטעות הכי נפוצה',v:bigx(`${F(1,2)} + ${F(1,3)} ≠ ${F(2,5)}`),x:`<b>אסור לחבר את המכנים!</b><br>[תחשבי|תחשוב]: ${X(F(2,5))} זה <b>פחות</b> מחצי. איך חצי ועוד משהו יהיה פחות מחצי? 🤯<br>המכנה אומר מה <b>גודל</b> הפרוסה — לא כמה פרוסות יש.`},
+ {t:'איך מוצאים מכנה משותף? 🔎',v:`<div class="sm" style="text-align:center">כפולות של 6:</div><div class="chips"><span class="chip no">6</span><span class="chip hit">12</span></div>`,x:'מחפשים מספר ששני המכנים <b>מתחלקים בו</b>.<br>הטריק: עוברים על לוח הכפל של המכנה <b>הגדול</b>, עד שמגיעים למספר שגם הקטן מתחלק בו.<br>דוגמה — מכנים 4 ו-6: המספר 6 לא מתחלק ב-4 ❌, אבל 12 כן ✅. המכנה המשותף: <b>12</b>'},
+ {t:'דוגמה: חיבור ➕',v:bigx(`${F(1,2)} + ${F(1,3)} = ?`),steps:['מכנה משותף ל-2 ול-3: <b>6</b>',`מרחיבים: ${X(`${F(1,2)} = ${F(3,6)}`)} , ${X(`${F(1,3)} = ${F(2,6)}`)}`,`עכשיו קל! ${X(`${F(3,6)} + ${F(2,6)} = ${F(5,6)}`)}<br>מחברים רק את המונים — המכנה נשאר! 🎉<div class="vrow">${bar([A,A,A,B,B,E],200,28)}</div>`]},
+ {t:'דוגמה: חיסור ➖',v:bigx(`${F(3,4)} − ${F(1,6)} = ?`),steps:['מכנה משותף ל-4 ול-6: <b>12</b>',`${X(`${F(3,4)} = ${F(9,12)}`)} , ${X(`${F(1,6)} = ${F(2,12)}`)}`,`${X(`${F(9,12)} − ${F(2,12)} = ${F(7,12)}`)} 🎉`]},
+ {t:'השוואה: מי יותר גדול? ⚖️',v:bigx(`${F(2,3)} ? ${F(3,5)}`),steps:['מכנה משותף: <b>15</b>',`${X(`${F(2,3)} = ${F(10,15)}`)} , ${X(`${F(3,5)} = ${F(9,15)}`)}`,`${X('10 &gt; 9')} — לכן ${X(F(2,3))} גדול יותר! 🏆`]}]},
+{id:'m3',icon:'✖️',name:'כפל שברים',desc:'כפל, "של", ושבר של כמות',color:'#2BB673',gens:[g3a,g3b,g3c,g3d,g3e],n:8,learn:[
+ {t:'כפל שברים — חדשות טובות! 🥳',v:bigx(`${F(2,3)} × ${F(4,5)} = ${F('2×4','3×5')} = ${F(8,15)}`),x:'בכפל <b>לא צריך</b> מכנה משותף!<br>מונה × מונה, מכנה × מכנה. זהו!<br>ובסוף — בודקים אם אפשר לצמצם.'},
+ {t:'"של" = כפול ✖️',v:`<div class="vrow">${area(2,3,1,2)}</div>`,x:`${X(`${F(1,2)} × ${F(2,3)}`)} זה בעצם <b>חצי של</b> שני-שליש.<br>🟦 הכחול = ${X(F(2,3))} (שתי עמודות מתוך שלוש).<br>🟥 האדום = חצי מהכחול.<br>2 משבצות אדומות מתוך 6: ${X(`${F(2,6)} = ${F(1,3)}`)}`},
+ {t:'מספר שלם × שבר',v:`<div class="vrow">${pizza(2,5,70)}${pizza(2,5,70)}${pizza(2,5,70)}</div>`,x:`${X(`3 × ${F(2,5)}`)} = שלוש פעמים ${X(F(2,5))}.<br>הופכים את המספר השלם לשבר: ${X(`3 = ${F(3,1)}`)}<br>${X(`${F(3,1)} × ${F(2,5)} = ${F(6,5)} = ${M(1,1,5)}`)}<br>6 חמישיות = פיצה שלמה ועוד חמישית 🍕`},
+ {t:'דוגמה',v:bigx(`${F(2,3)} × ${F(3,4)} = ?`),steps:[`מונה × מונה: ${X('2 × 3 = 6')}`,`מכנה × מכנה: ${X('3 × 4 = 12')}`,`${X(`${F(6,12)} = ${F(1,2)}`)} (צמצמנו ב-6) 🎉`]},
+ {t:'טריק של מקצוענים 🕶️',v:bigx(`${F(3,8)} × ${F(4,9)}`),x:'אפשר לצמצם <b>לפני</b> שכופלים — מספר למעלה עם מספר למטה, גם אם הם בשברים שונים!',steps:['3 ו-9 מתחלקים ב-3: ה-3 הופך ל-1, וה-9 הופך ל-3','4 ו-8 מתחלקים ב-4: ה-4 הופך ל-1, וה-8 הופך ל-2',`${X(`${F(1,2)} × ${F(1,3)} = ${F(1,6)}`)} — מספרים קטנים, בלי כאב ראש 😎`]},
+ {t:'שבר של כמות 🍬',v:`<div class="bigx">${X(F(2,3))} מתוך 12 סוכריות</div>`,steps:[`מחלקים ל-3 קבוצות שוות: ${X('12 ÷ 3 = 4')} — כל שליש = 4 סוכריות`,`רוצים 2 שלישים: ${X('2 × 4 = 8')}`,'התשובה: 8 סוכריות 🍬🎉']}]},
+{id:'m4',icon:'➗',name:'חילוק שברים',desc:'הופכי, ו"משאירים-הופכים-כופלים"',color:B,gens:[g4a,g4b,g4c,g4d,g4e],n:8,learn:[
+ {t:'חילוק = כמה פעמים זה נכנס? 🧐',v:`<div class="vrow">${bar([A,A,E,E],200,28)}${X(F(1,2))}</div><div class="vrow">${bar([B,'#9DC0FF',E,E],200,28)}<span class="sm">2 רבעים</span></div>`,x:`${X(`${F(1,2)} ÷ ${F(1,4)}`)} שואל: <b>כמה פעמים רבע נכנס בחצי?</b><br>פעמיים! אז ${X(`${F(1,2)} ÷ ${F(1,4)} = 2`)} ✨`},
+ {t:'הכלל הקסום 🪄',v:bigx(`${F(1,2)} ÷ ${F(1,4)} = ${F(1,2)} × ${F(4,1)} = ${F(4,2)} = 2`),x:'1️⃣ <b>משאירים</b> את השבר הראשון כמו שהוא.<br>2️⃣ <b>הופכים</b> את החילוק לכפל.<br>3️⃣ <b>הופכים</b> את השבר השני: המונה והמכנה מתחלפים — זה נקרא ה<b>הופכי</b>.<br>ואז כופלים כרגיל!'},
+ {t:'דוגמה: שלם ÷ שבר',v:bigx(`3 ÷ ${F(1,2)} = ?`),steps:['כמה חצאי פיצה יש ב-3 פיצות? 🍕🍕🍕',X(`3 ÷ ${F(1,2)} = 3 × ${F(2,1)}`),'= 6 חצאים! 🎉']},
+ {t:'דוגמה: שבר ÷ שבר',v:bigx(`${F(2,3)} ÷ ${F(4,5)} = ?`),steps:[`משאירים ${X(F(2,3))}, והופכים את ${X(F(4,5))} ל-${X(F(5,4))}`,X(`${F(2,3)} × ${F(5,4)} = ${F(10,12)}`),`מצמצמים ב-2: ${X(F(5,6))} 🎉`]},
+ {t:'דוגמה: שבר ÷ שלם',v:bigx(`${F(3,4)} ÷ 3 = ?`),steps:[`ההופכי של 3 הוא ${X(F(1,3))}`,X(`${F(3,4)} × ${F(1,3)} = ${F(3,12)} = ${F(1,4)}`),`הגיוני! מחלקים ${X(F(3,4))} פיצה ל-3 [חברות — כל אחת מקבלת|חברים — כל אחד מקבל] רבע 🍕🎉`]}]},
+{id:'m5',icon:'🏆',name:'אתגר האלופים',desc:'10 שאלות מכל נושאי השברים — בונוס כפול על מהירות!',color:'#8E5BD9',gens:[g1c,g2b,g2c,g2d,g2e,g3a,g3b,g3d,g4b,g4c,g4d,g4e],n:10,bonus:2,learn:null}];
+
+/* ---------- TANAKH ---------- */
+const T1=[
+['מה נברא ביום הראשון?',['האור','השמש והירח','בעלי החיים','האדם'],'ביום הראשון אמר אלוהים "יהי אור". השמש והירח נבראו רק ביום הרביעי.'],
+['באיזה יום נבראו השמש, הירח והכוכבים?',['ברביעי','בראשון','בשני','בשביעי'],'ביום הרביעי נבראו המאורות: השמש, הירח והכוכבים ☀️🌙.'],
+['באיזה יום נברא האדם?',['בשישי','בשלישי','בשביעי','בראשון'],'ביום השישי נבראו חיות היבשה — ובסוף היום גם האדם.'],
+['מה קרה ביום השביעי?',['אלוהים שבת ממלאכתו — זו השבת','נבראו הדגים','נברא האור','נבראו העצים'],'ביום השביעי אלוהים שבת (נח) — ומכאן השבת 😴.'],
+['מאיזה עץ אסור היה לאדם ולחוה לאכול?',['עץ הדעת טוב ורע','עץ התפוח','עץ הזית','עץ התאנה'],'בתורה כתוב "עץ הדעת טוב ורע" — בכלל לא כתוב שזה היה תפוח! 🍎❓'],
+['מי היו שני הבנים הראשונים של אדם וחוה?',['קין והבל','יעקב ועשו','משה ואהרון','שם ויפת'],'קין והבל היו הבנים הראשונים. שם ויפת הם בנים של נח.'],
+['איזו ציפור חזרה לתיבת נח עם עלה זית?',['היונה','העורב','הנשר','התוכי'],'נח שלח קודם את העורב ואחר כך את היונה. היונה חזרה עם עלה זית — סימן שהמים יורדים 🕊️🌿.'],
+['מה היה הסימן שלא יהיה עוד מבול?',['הקשת בענן','כוכב נופל','עלה זית','ירח מלא'],'אלוהים נתן את הקשת בענן כסימן לברית — שלא יהיה עוד מבול על כל הארץ 🌈.'],
+['על איזה הר נחה תיבת נח?',['הרי אררט','הר סיני','הר נבו','הר הכרמל'],'התיבה נחה על הרי אררט.'],
+['למה הפסיקו לבנות את מגדל בבל?',['אלוהים בלבל את השפות שלהם','נגמרו הלבנים','היה מבול','המגדל נפל ברוח'],'כל אחד התחיל לדבר בשפה אחרת, הם לא הבינו זה את זה — והפסיקו לבנות.'],
+['מי היה הבן של אברהם ושרה?',['יצחק','ישמעאל','יעקב','יוסף'],'יצחק נולד כשאברהם היה בן 100! ישמעאל היה הבן של אברהם והגר.'],
+['מה מכר עשו ליעקב תמורת נזיד עדשים?',['את הבכורה','את הכתונת','את הבאר','את הצאן'],'עשו חזר רעב מהשדה ומכר ליעקב את הבכורה בשביל נזיד עדשים 🍲.'],
+['מה ראה יעקב בחלום בבית אל?',['סולם שמלאכים עולים ויורדים בו','שבע פרות','אלומות שמשתחוות','סנה בוער'],'יעקב חלם על סולם שמגיע עד השמיים, ומלאכים עולים ויורדים בו 🪜.'],
+['איזה שם חדש קיבל יעקב?',['ישראל','אברהם','יהודה','בנימין'],'אחרי שנאבק עם המלאך קיבל יעקב את השם ישראל — ומכאן "בני ישראל".'],
+['כמה בנים היו ליעקב?',['12','10','7','3'],'ליעקב היו 12 בנים — 12 השבטים.'],
+['מה נתן יעקב ליוסף, שגרם לאחים לקנא?',['כתונת פסים','חרב','כתר','סוס'],'יעקב אהב את יוסף במיוחד ונתן לו כתונת פסים 👕.'],
+['מה פירוש החלום של פרעה על 7 פרות שמנות ו-7 פרות רזות?',['7 שנות שובע ואחריהן 7 שנות רעב','7 מלכים','7 מכות','7 ימי הבריאה'],'יוסף פתר: 7 שנות שובע (הרבה אוכל) ואחריהן 7 שנות רעב. לכן אגרו אוכל מראש.'],
+['מי הן ארבע האמהות?',['שרה, רבקה, רחל ולאה','שרה, מרים, רחל ולאה','חוה, שרה, רות ורבקה','רבקה, אסתר, רחל ולאה'],'האמהות: שרה (אשת אברהם), רבקה (אשת יצחק), רחל ולאה (נשות יעקב).']];
+const T2=[
+['איפה הסתירה אמו של משה את התינוק?',['בתיבה על היאור','במערה','בארמון פרעה','במדבר'],'אמו שמה אותו בתיבה בין הסוף על שפת היאור (הנילוס).'],
+['מי מצאה את משה התינוק?',['בת פרעה','מרים','רבקה','שרה'],'בת פרעה מצאה את התיבה. מרים, אחותו של משה, הציעה מינקת — והביאה את אמא של משה עצמו! 😮'],
+['איך התגלה אלוהים למשה בפעם הראשונה?',['בסנה בוער שלא נשרף','בחלום על סולם','בקשת בענן','בקול מתוך הים'],'משה ראה סנה (שיח) בוער באש — והסנה לא נשרף 🔥🌿.'],
+['מי היה אחיו של משה שדיבר בשמו אל פרעה?',['אהרון','יהושע','כלב','קורח'],'אהרון, אחיו הגדול של משה, דיבר בשמו — והיה לכוהן הגדול.'],
+['מה הייתה המכה הראשונה?',['דם','צפרדע','חושך','ארבה'],'המכה הראשונה: כל המים במצרים הפכו לדם 🩸.'],
+['מה הייתה המכה האחרונה?',['מכת בכורות','ברד','כינים','שחין'],'המכה העשירית והאחרונה: מכת בכורות. אחריה פרעה שחרר את העם.'],
+['איזו מכה <b>לא</b> הייתה אחת מעשר המכות?',['רעידת אדמה','ארבה','ברד','חושך'],'עשר המכות: דם, צפרדע, כינים, ערוב, דבר, שחין, ברד, ארבה, חושך, מכת בכורות. אין רעידת אדמה!'],
+['איזה ים נבקע לבני ישראל?',['ים סוף','הים התיכון','ים המלח','הים השחור'],'ים סוף נבקע, ובני ישראל עברו בתוכו ביבשה 🌊.'],
+['מה אכלו בני ישראל במדבר?',['מן שירד מהשמיים','פיצה 🍕','רק תמרים','לחם מהמצרים'],'כל בוקר ירד מן מהשמיים. (פיצה עוד לא המציאו 😅)'],
+['למה ביום שישי ירדה כמות כפולה של מן?',['כי בשבת לא ירד מן','כי היה חג','כי היו רעבים במיוחד','כי משה ביקש'],'בשבת לא ירד מן, אז ביום שישי ירדה מנה כפולה — "לחם משנה".'],
+['על איזה הר קיבלו בני ישראל את התורה?',['הר סיני','הר נבו','הר המוריה','הר אררט'],'בהר סיני ניתנו עשרת הדיברות — מתן תורה ⛰️.'],
+['על מה היו כתובים עשרת הדיברות?',['על שני לוחות אבן','על מגילת קלף','על עור','על חול'],'עשרת הדיברות נכתבו על שני לוחות אבן — "לוחות הברית".'],
+['מה עשה העם כשמשה התעכב על ההר?',['עגל זהב','מגדל','תיבה','בית מקדש'],'העם פחד שמשה לא יחזור, ועשה עגל זהב.'],
+['מה עשה משה כשראה את עגל הזהב?',['שבר את הלוחות','צחק','הלך לישון','ברח למצרים'],'משה כעס מאוד ושבר את הלוחות. אחר כך עלה שוב להר וקיבל לוחות חדשים.'],
+['מה היה המשכן?',['אוהל מיוחד לעבודת ה׳ שנסחב במדבר','ארמון של פרעה','בית ספר במדבר','שם של הר'],'המשכן היה מעין "בית מקדש נייד" שבני ישראל פירקו והרכיבו בכל מקום במדבר ⛺.']];
+const T3=[
+['על מה מדבר בעיקר ספר ויקרא?',['הכוהנים, הקורבנות והמצוות','יציאת מצרים','בריאת העולם','מות משה'],'ויקרא נקרא גם "תורת כוהנים" — הוא מדבר על הקורבנות, הכוהנים והמצוות.'],
+['מה צריך להיות לבהמה כשרה?',['פרסה שסועה, והיא מעלה גרה','זנב ארוך','קרניים','כנפיים'],'בהמה כשרה מפריסה פרסה ומעלה גרה — כמו פרה וכבשה 🐄.'],
+['מה צריך להיות לדג כשר?',['סנפירים וקשקשים','שיניים חדות','צבע כסוף','גודל גדול'],'דג כשר: יש לו סנפירים וגם קשקשים 🐟.'],
+['איזה ציווי מפורסם כתוב בספר ויקרא?',['ואהבת לרעך כמוך','שמע ישראל','לך לך','יהי אור'],'"ואהבת לרעך כמוך" כתוב בספר ויקרא ❤️. "שמע ישראל" כתוב בספר דברים.'],
+['בשנת השמיטה (כל שנה שביעית)...',['לא עובדים את האדמה','לא הולכים לבית ספר','חוגגים יום הולדת','בונים בתים'],'בשנת השמיטה נותנים לאדמה לנוח — לא זורעים ולא קוצרים 🌾.'],
+['איפה בתורה מופיעה רשימת החגים (פסח, שבועות, סוכות ועוד)?',['בספר ויקרא','בספר בראשית','בספר יהושע','במגילת אסתר'],'בויקרא פרק כ"ג מופיעים החגים: שבת, פסח, שבועות, ראש השנה, יום כיפור וסוכות.'],
+['למה נקרא הספר "במדבר"?',['כי הוא מספר על השנים במדבר','כי הוא נכתב בחול','כי יש בו רק מדבריות','כי משה נולד במדבר'],'הספר מספר על המסע של בני ישראל במדבר. הוא נקרא גם "חומש הפקודים" — כי בו סופרים את העם.'],
+['כמה מרגלים שלח משה לתור את ארץ כנען?',['12','2','7','40'],'משה שלח 12 מרגלים — אחד מכל שבט.'],
+['אילו שני מרגלים דיברו טוב על הארץ?',['יהושע וכלב','קורח ודתן','משה ואהרון','שם ויפת'],'רק יהושע וכלב אמרו שאפשר להיכנס לארץ.'],
+['מה הביאו המרגלים מהארץ?',['אשכול ענבים ענק','שק זהב','אריה','חרבות'],'הם הביאו אשכול ענבים כל כך גדול שסחבו אותו שניים על מוט 🍇 (וגם רימונים ותאנים).'],
+['מה היה העונש על חטא המרגלים?',['40 שנה במדבר','עשר מכות','מבול','לבנות מגדל'],'בגלל שהעם פחד ובכה, הם נשארו 40 שנה במדבר.'],
+['מה קרה לקורח שמרד במשה?',['האדמה פתחה את פיה ובלעה אותו','הפך לנציב מלח','נבלע בדג','נהיה מלך'],'האדמה נפתחה ובלעה את קורח ואנשיו. (נציב מלח — זה קרה לאשת לוט בבראשית!)'],
+['איזו חיה דיברה עם בלעם?',['האתון שלו','נחש','עורב','גמל'],'האתון של בלעם ראתה מלאך בדרך — ופתאום התחילה לדבר 🫏.'],
+['בלעם בא לקלל את בני ישראל, ובסוף...',['בירך אותם','ברח','נלחם בהם','נרדם'],'במקום לקלל, יצאה לבלעם ברכה — "מה טובו אהליך יעקב".'],
+['למה משה לא נכנס לארץ ישראל?',['כי היכה בסלע במקום לדבר אליו','כי היה עייף','כי לא רצה','כי הלך לאיבוד'],'אלוהים אמר לדבר אל הסלע כדי שיצאו מים, ומשה היכה בו. לכן לא נכנס לארץ.']];
+const T4=[
+['מה בעיקר יש בספר דברים?',['נאומים של משה לפני מותו','סיפור הבריאה','עשר המכות','סיפור יוסף'],'בספר דברים משה נואם לעם לפני שהם נכנסים לארץ.'],
+['איזה עוד שם יש לספר דברים?',['משנה תורה','ספר הישר','ספר הבריאה','ספר המלכים'],'קוראים לו "משנה תורה" — כי משה חוזר בו על הרבה מצוות.'],
+['איזו תפילה מפורסמת כתובה בספר דברים?',['שמע ישראל','מה טובו','אשרי','אדון עולם'],'"שמע ישראל" כתוב בספר דברים. "מה טובו" — זו הברכה של בלעם בספר במדבר.'],
+['מה מופיע בספר דברים בפעם השנייה בתורה?',['עשרת הדיברות','עשר המכות','סיפור המבול','חלום יעקב'],'עשרת הדיברות מופיעים בספר שמות, ושוב בספר דברים.'],
+['מאיזה הר ראה משה את ארץ ישראל לפני מותו?',['הר נבו','הר סיני','הר הכרמל','הר תבור'],'משה עלה להר נבו וראה את הארץ מרחוק 🏔️.'],
+['בן כמה היה משה כשנפטר?',['120','100','80','40'],'משה נפטר בגיל 120 — ומכאן הברכה "עד 120!" 🎂'],
+['מי הנהיג את העם אחרי משה?',['יהושע בן נון','אהרון','כלב','שמואל'],'יהושע בן נון היה המנהיג אחרי משה, והוא הכניס את העם לארץ.'],
+['ספר דברים הוא הספר ה... בתורה',['חמישי והאחרון','ראשון','שלישי','שני'],'דברים הוא החומש החמישי והאחרון.'],
+['מה הסדר הנכון של חמשת חומשי התורה?',['בראשית, שמות, ויקרא, במדבר, דברים','בראשית, ויקרא, שמות, דברים, במדבר','שמות, בראשית, במדבר, ויקרא, דברים','בראשית, שמות, במדבר, ויקרא, דברים'],'הסדר: בראשית ← שמות ← ויקרא ← במדבר ← דברים.'],
+['בספר דברים כתוב לכתוב את דברי ה׳ "על מזוזות ביתך". מה עושים עם זה היום?',['מזוזה על הדלת','כותבים על חולצות','מציירים על הקיר','שותלים עץ'],'מהפסוק הזה בא מנהג המזוזה שעל משקוף הדלת 🚪.'],
+['במה ביקש משה מהעם לבחור?',['בחיים — "ובחרת בחיים"','בעושר','במלחמה','לחזור למצרים'],'משה אמר: "ובחרת בחיים" — לבחור בדרך הטובה.'],
+['מה פירוש המילה "חומש"?',['אחד מחמשת חלקי התורה','ספר שירים','סוג של תפילה','המספר 50'],'"חומש" בא מ"חמש" — התורה מחולקת לחמישה חומשים.']];
+const T5=[
+['ממה מורכבת המילה תנ"ך?',['תורה, נביאים, כתובים','תורה, נח, כתובים','תפילה, נביאים, כוהנים','תורה, נשים, כתובים'],'ת = תורה, נ = נביאים, כ = כתובים.'],
+['כמה ספרים יש בתנ"ך?',['24','5','10','50'],'בתנ"ך יש 24 ספרים: 5 בתורה, 8 בנביאים ו-11 בכתובים.'],
+['באיזה ספר מסופר על דוד וגוליית?',['שמואל','בראשית','יונה','רות'],'בספר שמואל: דוד הצעיר ניצח את גוליית הענק עם קלע ואבן.'],
+['מי נבלע בבטן דג גדול?',['יונה','שמשון','דניאל','אליהו'],'יונה ברח מהשליחות שלו, ונבלע בבטן דג גדול 🐋.'],
+['מי היה גיבור חזק במיוחד, שכוחו היה בשערותיו?',['שמשון','דוד','יהושע','שאול'],'שמשון — מספר שופטים. כשגזרו את שיערו, נעלם כוחו 💪.'],
+['איזו מגילה קוראים בפורים?',['אסתר','רות','איכה','קהלת'],'בפורים קוראים את מגילת אסתר 👑.'],
+['איזו מגילה קוראים בשבועות?',['רות','אסתר','שיר השירים','איכה'],'בשבועות קוראים את מגילת רות 🌾.'],
+['מי הושלך לגוב האריות ויצא בשלום?',['דניאל','יונה','יוסף','אליהו'],'דניאל הושלך לגוב האריות — והאריות לא פגעו בו 🦁.'],
+['בספר יהושע: מה קרה לחומות יריחו?',['נפלו אחרי שהקיפו אותן ותקעו בשופרות','נבנו מחדש','הפכו לזהב','נשרפו'],'בני ישראל הקיפו את יריחו, תקעו בשופרות — והחומות נפלו 📯.'],
+['ספר תהילים הוא ספר של...',['שירים ותפילות (מזמורים)','חוקים','מלחמות','מפות'],'תהילים הוא ספר של מזמורים — שירים ותפילות. רבים מהם מיוחסים לדוד המלך.'],
+['כמה מגילות יש בתנ"ך?',['5','3','10','7'],'חמש המגילות: שיר השירים, רות, איכה, קהלת ואסתר.'],
+['לאיזה חלק בתנ"ך שייך ספר ישעיהו?',['נביאים','תורה','כתובים','משנה'],'ישעיהו הוא מהנביאים האחרונים.'],
+['לאיזה חלק בתנ"ך שייך ספר תהילים?',['כתובים','תורה','נביאים','משנה'],'תהילים שייך לכתובים.'],
+['מי עלה השמיימה בסערה, עם מרכבת אש?',['אליהו','משה','דוד','שלמה'],'בספר מלכים: אליהו הנביא עלה השמיימה בסערה 🔥.'],
+['איזה מלך היה ידוע בחוכמה שלו ובנה את בית המקדש הראשון?',['שלמה','שאול','דוד','אחאב'],'שלמה המלך, בנו של דוד, בנה את בית המקדש הראשון.']];
+const TANAKH=[
+{id:'t1',icon:'🌍',name:'בראשית',desc:'בריאה, נח, האבות ויוסף',color:'#C8963E',gens:fromBank(T1,'t1'),n:8,learn:[
+ {t:'ספר בראשית 📜',v:tags(['בריאת העולם','אדם וחוה','נח והמבול','מגדל בבל','האבות והאמהות','יוסף ואחיו']),x:'הספר הראשון בתורה. הוא מתחיל בבריאת העולם ונגמר כשיעקב ומשפחתו כבר במצרים, ויוסף נפטר שם.'},
+ {t:'ששת ימי הבריאה 🌍',v:facts(['1️⃣ ☀️ אור — יום ולילה','2️⃣ ☁️ רקיע — השמיים','3️⃣ 🌱 יבשה, ימים וצמחים','4️⃣ 🌙 שמש, ירח וכוכבים','5️⃣ 🐟 דגים ועופות','6️⃣ 🐘 חיות היבשה והאדם','7️⃣ 😴 שבת — מנוחה']),x:'טריק: בימים 1-3 נבראים ה"בתים" (אור, שמיים ומים, יבשה), ובימים 4-6 נבראים ה"דיירים" שלהם! ☀️🐟🐘'},
+ {t:'נח והתיבה 🌈',x:'אלוהים הביא מבול על העולם. נח בנה תיבה ענקית והכניס אליה את משפחתו ובעלי חיים. גשם ירד 40 יום. בסוף שלח נח את העורב ואת היונה — והיונה חזרה עם עלה זית 🕊️🌿. התיבה נחה על הרי אררט, והקשת בענן הייתה הסימן שלא יהיה עוד מבול 🌈.'},
+ {t:'האבות והאמהות 👨‍👩‍👦',v:tags(['אברהם + שרה','יצחק + רבקה','יעקב + רחל ולאה']),x:'אברהם עזב את ארצו והלך לארץ כנען. יצחק נולד כשאברהם היה בן 100. ליצחק היו תאומים: עשו ויעקב. יעקב קיבל את השם <b>ישראל</b>, והיו לו 12 בנים — 12 השבטים.'},
+ {t:'יוסף ואחיו 👕',x:'יעקב אהב במיוחד את יוסף ונתן לו כתונת פסים. האחים קינאו ומכרו אותו. במצרים יוסף פתר את חלומות פרעה: 7 פרות שמנות ו-7 רזות = 7 שנות שובע ו-7 שנות רעב. יוסף נהיה משנה למלך, ובסוף כל המשפחה ירדה למצרים.'}]},
+{id:'t2',icon:'🔥',name:'שמות',desc:'משה, עשר המכות ומתן תורה',color:'#E76F51',gens:fromBank(T2,'t2'),n:8,learn:[
+ {t:'ספר שמות 🔥',v:tags(['עבדות במצרים','לידת משה','הסנה הבוער','עשר המכות','קריעת ים סוף','מתן תורה','המשכן']),x:'בני ישראל הפכו לעבדים במצרים, ואלוהים שלח את משה להוציא אותם לחופשי.'},
+ {t:'משה התינוק 👶',x:'פרעה ציווה להשליך את התינוקות הבנים ליאור. אמא של משה שמה אותו בתיבה על היאור, ומרים אחותו שמרה מרחוק. בת פרעה מצאה אותו וגידלה אותו בארמון. כשגדל, אלוהים התגלה אליו בסנה בוער שלא נשרף 🔥🌿.'},
+ {t:'עשר המכות 🐸',v:facts(['1. דם 🩸','2. צפרדע 🐸','3. כינים','4. ערוב (חיות פרא) 🐺','5. דבר (מחלה בבהמות)','6. שחין','7. ברד 🧊','8. ארבה 🦗','9. חושך 🌑','10. מכת בכורות']),x:'טריק מההגדה של פסח: <b>דצ"ך עד"ש באח"ב</b> — ראשי התיבות של המכות לפי הסדר!'},
+ {t:'יציאת מצרים ומתן תורה ⛰️',x:'אחרי המכה העשירית פרעה שחרר את העם. ים סוף נבקע ובני ישראל עברו ביבשה 🌊. במדבר אכלו מן מהשמיים. בהר סיני קיבלו את עשרת הדיברות על שני לוחות אבן. כשמשה התעכב על ההר העם עשה עגל זהב — ומשה שבר את הלוחות.'}]},
+{id:'t3',icon:'⛺',name:'ויקרא ובמדבר',desc:'כוהנים, כשרות, חגים, מרגלים ובלעם',color:'#2A9D8F',gens:fromBank(T3,'t3'),n:8,learn:[
+ {t:'ספר ויקרא ⛺',x:'ויקרא הוא "ספר הכוהנים": הוא מדבר על הקורבנות במשכן, על הכוהנים (אהרון ובניו), על כשרות ועל החגים. יש בו גם את הציווי המפורסם: <b>"ואהבת לרעך כמוך"</b> ❤️.'},
+ {t:'כשרות 🐄🐟',x:'בהמה כשרה: <b>מפריסה פרסה</b> (פרסה שסועה) <b>ומעלה גרה</b> — כמו פרה וכבשה.<br>דג כשר: יש לו <b>סנפירים וקשקשים</b>.<br>לכן החזיר לא כשר — יש לו פרסה שסועה, אבל הוא לא מעלה גרה.'},
+ {t:'החגים והשמיטה 📅',x:'בויקרא פרק כ"ג מופיעים החגים: שבת, פסח, שבועות, ראש השנה, יום כיפור (צום) וסוכות (ישיבה בסוכה וארבעת המינים).<br>בכל שנה שביעית — <b>שמיטה</b> — נותנים לאדמה לנוח 🌾.'},
+ {t:'ספר במדבר 🏜️',x:'במדבר מספר על 40 השנים במדבר. בתחילתו סופרים את העם (לכן שמו גם "חומש הפקודים"). משה שולח 12 מרגלים — ורק יהושע וכלב אומרים דברים טובים על הארץ. העונש: 40 שנה במדבר. יש בו גם את קורח שמרד, ואת בלעם והאתון המדברת 🫏.'}]},
+{id:'t4',icon:'🏔️',name:'דברים',desc:'נאומי משה, שמע ישראל וסוף התורה',color:'#6D597A',gens:fromBank(T4,'t4'),n:8,learn:[
+ {t:'ספר דברים 🏔️',x:'הספר החמישי והאחרון בתורה. משה נואם לעם לפני שהם נכנסים לארץ ישראל וחוזר על הרבה מצוות. לכן שמו השני: <b>משנה תורה</b>.'},
+ {t:'מה יש בו? 📜',v:tags(['עשרת הדיברות — פעם שנייה','שמע ישראל','מזוזה','"ובחרת בחיים"']),x:'בספר דברים כתוב "שמע ישראל", ושם גם הציווי לכתוב את הדברים "על מזוזות ביתך ובשעריך" — מכאן המזוזה שעל הדלת 🚪.'},
+ {t:'סוף התורה 🌅',x:'משה עולה להר נבו ורואה את ארץ ישראל מרחוק, אבל לא נכנס אליה. הוא נפטר בגיל 120 (מכאן הברכה "עד 120!" 🎂), ויהושע בן נון ממשיך להנהיג את העם.'},
+ {t:'חמשת חומשי התורה 📚',v:facts(['1. בראשית','2. שמות','3. ויקרא','4. במדבר','5. דברים']),x:'כל חומש נקרא על שם מילה מהפסוק הראשון שלו: "<b>בראשית</b> ברא", "ואלה <b>שמות</b>", "<b>ויקרא</b> אל משה", "וידבר ה׳ אל משה <b>במדבר</b> סיני", "אלה ה<b>דברים</b>".'}]},
+{id:'t5',icon:'📚',name:'ספרי התנ"ך',desc:'תורה, נביאים, כתובים וחמש המגילות',color:'#B5838D',gens:fromBank(T5,'t5'),n:8,learn:[
+ {t:'מה זה תנ"ך? 📚',v:tags(['ת — תורה (5 ספרים)','נ — נביאים (8)','כ — כתובים (11)']),x:'בסך הכל <b>24 ספרים</b>.'},
+ {t:'נביאים 🗣️',x:'<b>נביאים ראשונים</b> — סיפורים: יהושע (כיבוש הארץ, חומות יריחו), שופטים (שמשון, דבורה), שמואל (שאול, דוד וגוליית), מלכים (שלמה, אליהו).<br><b>נביאים אחרונים</b>: ישעיהו, ירמיהו, יחזקאל ותרי עשר (12 נביאים קטנים, ביניהם יונה 🐋).'},
+ {t:'כתובים ✍️',x:'תהילים (מזמורים ושירים), משלי, איוב, דניאל (גוב האריות 🦁), עזרא-נחמיה, דברי הימים — ו<b>חמש המגילות</b>.'},
+ {t:'חמש המגילות 📜',v:facts(['🌸 שיר השירים — פסח','🌾 רות — שבועות','😢 איכה — תשעה באב','🍂 קהלת — סוכות','👑 אסתר — פורים'])}]}];
+
+/* ---------- GEOGRAPHY ---------- */
+const Q1=[
+['כמה יבשות יש בעולם?',['7','5','10','3'],'7 יבשות: אסיה, אפריקה, אירופה, צפון אמריקה, דרום אמריקה, אוסטרליה ואנטארקטיקה.'],
+['מה היבשת הגדולה ביותר?',['אסיה','אפריקה','אירופה','אוסטרליה'],'אסיה היא היבשת הגדולה ביותר — וגם הכי הרבה אנשים גרים בה.'],
+['מה היבשת הקטנה ביותר?',['אוסטרליה','אירופה','אנטארקטיקה','דרום אמריקה'],'אוסטרליה היא היבשת הקטנה ביותר — והיא גם מדינה שלמה!'],
+['באיזו יבשת נמצאת ישראל?',['אסיה','אירופה','אפריקה','צפון אמריקה'],'ישראל נמצאת במערב אסיה, באזור שנקרא "המזרח התיכון" — קרוב מאוד לאפריקה ולאירופה.'],
+['איזו יבשת מכוסה כמעט כולה בקרח, ואין בה תושבים קבועים?',['אנטארקטיקה','אירופה','אסיה','צפון אמריקה'],'באנטארקטיקה גרים רק חוקרים לתקופות קצרות — ופינגווינים 🐧.'],
+['באיזו יבשת נמצאת מצרים?',['אפריקה','אסיה','אירופה','אוסטרליה'],'מצרים נמצאת בצפון-מזרח אפריקה (רק חצי האי סיני שלה נמצא באסיה).'],
+['באיזו יבשת נמצאת ברזיל?',['דרום אמריקה','אפריקה','צפון אמריקה','אסיה'],'ברזיל היא המדינה הגדולה ביותר בדרום אמריקה.'],
+['באיזו יבשת נמצאת קנדה?',['צפון אמריקה','אירופה','דרום אמריקה','אסיה'],'קנדה נמצאת בצפון אמריקה, מצפון לארצות הברית.'],
+['באיזו יבשת נמצאות צרפת ואיטליה?',['אירופה','אסיה','אפריקה','צפון אמריקה'],'צרפת ואיטליה נמצאות באירופה.'],
+['מה האוקיינוס הגדול ביותר?',['השקט','האטלנטי','ההודי','הארקטי'],'האוקיינוס השקט הוא הגדול והעמוק ביותר.'],
+['כמה אוקיינוסים יש?',['5','7','2','12'],'5 אוקיינוסים: השקט, האטלנטי, ההודי, הדרומי והארקטי.'],
+['איזה אוקיינוס נמצא בין אמריקה לבין אירופה ואפריקה?',['האטלנטי','השקט','ההודי','הדרומי'],'האוקיינוס האטלנטי — את האוקיינוס הזה חצה קולומבוס.'],
+['קנגורו וקואלה חיים בטבע ב...',['אוסטרליה','אפריקה','אירופה','אנטארקטיקה'],'קנגורו 🦘 וקואלה 🐨 חיים בטבע רק באוסטרליה.'],
+['פינגווינים קיסריים חיים ב...',['אנטארקטיקה','הקוטב הצפוני','אוסטרליה','מדבר סהרה'],'בקוטב הצפוני אין פינגווינים בכלל! שם חיים דובי קוטב 🐻‍❄️.']];
+const Q2=[
+['בדרך כלל, בראש המפה נמצא...',['הצפון','הדרום','המזרח','המערב'],'ברוב המפות הצפון למעלה.'],
+['איך נקרא הסמל שמראה את הכיוונים במפה?',['שושנת הרוחות','מקרא','קנה מידה','קו המשווה'],'שושנת הרוחות מראה צפון, דרום, מזרח ומערב 🧭.'],
+['מה זה "מקרא" במפה?',['טבלה שמסבירה מה אומר כל סמל וצבע','השם של המפה','כיוון הצפון','מי צייר את המפה'],'המקרא הוא "המילון" של המפה 🔑.'],
+['מה מראה קנה המידה?',['כמה מרחק אמיתי מייצג כל ס״מ במפה','את הגובה של ההרים','את מזג האוויר','את מספר התושבים'],'למשל: 1 ס״מ במפה = 1 ק״מ במציאות.'],
+['השמש זורחת ב...',['מזרח','מערב','צפון','דרום'],'השמש זורחת במזרח ושוקעת במערב 🌅.'],
+['במפה פיזית, הצבע הכחול מסמן בדרך כלל...',['מים — ימים, אגמים ונהרות','הרים','מדבר','ערים'],'כחול = מים 🌊.'],
+['במפה פיזית, הצבע החום מסמן בדרך כלל...',['הרים ואזורים גבוהים','ים','יערות','כבישים'],'חום = הרים וגבעות ⛰️. ירוק = אזורים נמוכים.'],
+['מה ההבדל בין מפה מדינית למפה פיזית?',['מדינית מראה גבולות ומדינות; פיזית מראה הרים, נהרות ומישורים','אין הבדל','מדינית היא רק בשחור-לבן','פיזית מראה רק כבישים'],'מפה מדינית = מדינות וגבולות. מפה פיזית = פני השטח.'],
+['קו המשווה מחלק את כדור הארץ ל...',['חצי כדור צפוני וחצי כדור דרומי','מזרח ומערב','יבשה וים','יום ולילה'],'קו המשווה הוא קו דמיוני באמצע כדור הארץ. ישראל נמצאת בחצי הכדור הצפוני.'],
+['הים התיכון נמצא ביחס לישראל ב...',['מערב','מזרח','צפון','דרום'],'הים התיכון נמצא ממערב לישראל — לכן השמש שוקעת בים בתל אביב 🌇.'],
+['קווים דמיוניים שעוברים במקביל לקו המשווה נקראים...',['קווי רוחב','קווי אורך','קווי גובה','קווי חוף'],'קווי רוחב מקבילים לקו המשווה. קווי אורך עוברים מקוטב לקוטב.'],
+['כשהצפון למעלה, המזרח נמצא...',['מימין','משמאל','למעלה','למטה'],'צפון למעלה ⬆️, דרום למטה ⬇️, מזרח ימינה ➡️, מערב שמאלה ⬅️.']];
+const PLACES=[['🌳','העץ'],['🏫','בית הספר'],['⛲','המזרקה'],['🏪','המכולת'],['🎡','הגלגל הענק'],['🐄','הרפת'],['🏰','הטירה'],['⛺','האוהל']];
+const DIRS=[['צפון','מצפון',[0,1]],['דרום','מדרום',[2,1]],['מזרח','ממזרח',[1,2]],['מערב','ממערב',[1,0]]];
+function gMap(){const it=shuffle(PLACES.slice()).slice(0,4),cells=Array(9).fill('');cells[4]='🏠';DIRS.forEach((d,i)=>cells[d[2][0]*3+d[2][1]]=it[i][0]);
+ const v=`<div class="vrow" style="direction:rtl"><div class="mapg">${cells.map((c,i)=>`<span class="${i===4?'c':''}">${c}</span>`).join('')}</div>${compass(110)}</div>`,j=ri(0,3),t=it[j];
+ const x='במפה הצפון למעלה. לכן: צפון ⬆️, דרום ⬇️, מזרח ימינה ➡️, מערב שמאלה ⬅️.';
+ if(Math.random()<.5)return{k:'mp'+t[1]+j,type:'mc',p:`מה נמצא <b>${DIRS[j][1]}</b> לבית 🏠?`,v,opts:mcT(t.join(' '),it.filter((_,i)=>i!==j).map(q=>q.join(' '))),ans:t.join(' '),x:[x]};
+ return{k:'md'+t[1]+j,type:'mc',p:`באיזה כיוון נמצא ${t[0]} ${t[1]} ביחס לבית 🏠?`,v,opts:mcT(DIRS[j][0],DIRS.filter((_,i)=>i!==j).map(d=>d[0])),ans:DIRS[j][0],x:[x]}}
+function gScale(){const s=pick([1,2,3,5,10]),d=ri(2,9);
+ return{k:`sc${s}/${d}`,type:'kp',mode:'num',p:`במקרא של המפה כתוב: <b>1 ס״מ = ${s} ק״מ</b>. המרחק במפה בין שתי ערים הוא <b>${d} ס״מ</b>. כמה ק״מ זה במציאות? 🗺️`,a:[d*s,1],
+ x:[`כל ס״מ במפה שווה ${s} ק״מ.`,`${X(`${d} × ${s} = ${d*s}`)} — כלומר ${d*s} ק״מ 🚗`],h:`כל ס״מ = ${s} ק״מ. אז ${d} ס״מ = ?`}}
+const CAPS=[['צרפת','פריז'],['איטליה','רומא'],['בריטניה','לונדון'],['ספרד','מדריד'],['גרמניה','ברלין'],['יפן','טוקיו'],['ארצות הברית','וושינגטון','ניו יורק'],['מצרים','קהיר'],['יוון','אתונה'],['רוסיה','מוסקבה'],['סין','בייג׳ינג'],['קנדה','אוטווה','טורונטו'],['אוסטרליה','קנברה','סידני'],['ברזיל','ברזיליה','ריו דה ז׳נרו'],['הודו','ניו דלהי'],['ארגנטינה','בואנוס איירס'],['טורקיה','אנקרה','איסטנבול'],['תאילנד','בנגקוק'],['הולנד','אמסטרדם'],['ירדן','עמאן'],['קפריסין','ניקוסיה'],['פורטוגל','ליסבון']];
+function gCap(){const c=pick(CAPS),others=shuffle(CAPS.filter(x=>x!==c).map(x=>x[1]));const ws=c[2]?[c[2],...others.slice(0,2)]:others.slice(0,3);
+ return{k:'cap'+c[0],type:'mc',p:`מה עיר הבירה של <b>${c[0]}</b>? 🏛️`,opts:mcT(c[1],ws),ans:c[1],x:[c[2]?`מלכודת! ${c[2]} היא עיר גדולה ומפורסמת, אבל עיר הבירה של ${c[0]} היא <b>${c[1]}</b>.`:`עיר הבירה של ${c[0]} היא <b>${c[1]}</b>.`]}}
+const Q3=[
+['איפה נמצא מגדל אייפל?',['פריז, צרפת','רומא, איטליה','לונדון, בריטניה','ברלין, גרמניה'],'מגדל אייפל 🗼 נמצא בפריז, בירת צרפת.'],
+['באיזו מדינה נמצאות הפירמידות של גיזה?',['מצרים','מקסיקו','יוון','הודו'],'הפירמידות של גיזה, ליד קהיר, נבנו לפני יותר מ-4,000 שנה 🔺.'],
+['באיזו מדינה נמצאת החומה הגדולה?',['סין','יפן','הודו','רוסיה'],'החומה הגדולה של סין ארוכה אלפי קילומטרים 🧱.'],
+['פסל החירות נמצא ב...',['ניו יורק, ארצות הברית','רומא, איטליה','לונדון, בריטניה','סידני, אוסטרליה'],'פסל החירות 🗽 עומד בניו יורק. הוא היה מתנה מצרפת לארצות הברית.'],
+['הקולוסיאום העתיק נמצא ב...',['רומא','אתונה','קהיר','מדריד'],'הקולוסיאום הוא אמפיתיאטרון עתיק ברומא, בירת איטליה 🏛️.'],
+['הטאג׳ מהאל נמצא ב...',['הודו','מצרים','סין','טורקיה'],'הטאג׳ מהאל הלבן והמפורסם נמצא בהודו 🕌.'],
+['מה המדינה הגדולה בעולם בשטח?',['רוסיה','סין','ארצות הברית','קנדה'],'רוסיה היא המדינה הגדולה בעולם — היא נמצאת גם באירופה וגם באסיה!'],
+['מי השכנה של ישראל מצפון?',['לבנון','מצרים','ירדן','קפריסין'],'מצפון: לבנון. מצפון-מזרח: סוריה. ממזרח: ירדן. מדרום-מערב: מצרים.'],
+['איזו שכנה של ישראל נמצאת מדרום-מערב, עם חצי האי סיני?',['מצרים','ירדן','לבנון','סוריה'],'מצרים שכנה לנו מדרום-מערב, וחצי האי סיני שייך לה.'],
+['באיזו מדינה נמצא בית האופרה המפורסם עם הגג דמוי המפרשים?',['אוסטרליה','איטליה','צרפת','יפן'],'בית האופרה של סידני, באוסטרליה ⛵.'],
+['מאצ׳ו פיצ׳ו, העיר העתיקה בהרים, נמצאת ב...',['פרו','מקסיקו','מצרים','נפאל'],'מאצ׳ו פיצ׳ו נמצאת בהרי האנדים בפרו, בדרום אמריקה ⛰️.']];
+const Q4=[
+['באיזו מדינה נהוג להשתחוות לשלום ולחלוץ נעליים לפני שנכנסים הביתה?',['יפן','ברזיל','מקסיקו','איטליה'],'ביפן משתחווים לשלום, וחולצים נעליים לפני שנכנסים הביתה 🇯🇵.'],
+['מאיזו עיר באיטליה הגיעה הפיצה המפורסמת?',['נאפולי','רומא','מילאנו','ונציה'],'הפיצה כמו שאנחנו מכירים אותה נולדה בנאפולי 🍕.'],
+['דיוואלי, "חג האורות", נחגג בעיקר ב...',['הודו','סין','יפן','אנגליה'],'בדיוואלי מדליקים מנורות ונרות בכל הודו 🪔.'],
+['במה מפורסמת הולנד?',['טחנות רוח, צבעונים ואופניים','פירמידות','קנגורו','הרי געש'],'בהולנד יש טחנות רוח, שדות צבעונים 🌷 — ויותר אופניים מאנשים!'],
+['הקרנבל הענק עם ריקודי סמבה מתקיים ב...',['ריו דה ז׳נרו, ברזיל','טוקיו, יפן','מוסקבה, רוסיה','קהיר, מצרים'],'הקרנבל של ריו בברזיל הוא אחד הגדולים בעולם 💃.'],
+['בסקוטלנד, הלבוש המסורתי לגברים הוא...',['קילט — חצאית משובצת','קימונו','סומבררו','סארי'],'הקילט הסקוטי משובץ, ולפעמים מנגנים איתו בחמת חלילים 🎶.'],
+['הקימונו הוא בגד מסורתי מ...',['יפן','הודו','מקסיקו','סקוטלנד'],'הקימונו הוא הבגד המסורתי של יפן 👘.'],
+['הסארי הוא בגד מסורתי של נשים ב...',['הודו','יפן','ספרד','רוסיה'],'הסארי — בד ארוך וצבעוני שעוטפים סביב הגוף — מהודו.'],
+['"יום המתים", עם גולגולות צבעוניות ופרחים כתומים, נחגג ב...',['מקסיקו','צרפת','סין','מצרים'],'במקסיקו זוכרים את בני המשפחה שנפטרו בחג צבעוני ושמח 🌼.'],
+['בראש השנה הסיני נותנים לילדים מעטפות אדומות עם...',['כסף','סוכריות','מכתב','פרח'],'המעטפות האדומות עם כסף נחשבות לסימן של מזל 🧧.'],
+['ריקוד הפלמנקו מגיע מ...',['ספרד','יפן','אוסטרליה','שוודיה'],'הפלמנקו — ריקוד עם מחיאות כפיים וגיטרה — מספרד 💃.'],
+['ריקוד ההאקה המפורסם הוא של בני המאורים ב...',['ניו זילנד','קנדה','ברזיל','הודו'],'ההאקה הוא ריקוד מסורתי של המאורים בניו זילנד.'],
+['יום ההודיה, שבו אוכלים תרנגול הודו, הוא חג מפורסם ב...',['ארצות הברית','הודו','טורקיה','צרפת'],'ביום ההודיה בארצות הברית אוכלים ארוחה משפחתית עם תרנגול הודו 🦃.'],
+['המשחקים האולימפיים התחילו לפני אלפי שנים ב...',['יוון','סין','מצרים','איטליה'],'המשחקים האולימפיים העתיקים התחילו באולימפיה שביוון 🏅.'],
+['באילו מדינות אוכלים הרבה עם מקלות אכילה?',['סין ויפן','מקסיקו וברזיל','צרפת ואיטליה','מצרים ומרוקו'],'בסין, ביפן ובעוד מדינות במזרח אסיה אוכלים עם מקלות 🥢.'],
+['האינואיטים בצפון הקפוא בנו לפעמים בתי חורף מ...',['שלג — איגלו','עץ — בקתה','אבן — טירה','בד — אוהל קרקס'],'האיגלו נבנה מגושי שלג דחוס, ובתוכו חם יותר מבחוץ ❄️.']];
+const Q5=[
+['מה המקום הנמוך ביותר ביבשה בכדור הארץ?',['ים המלח','הכנרת','עמק יזרעאל','מכתש רמון'],'החוף של ים המלח הוא המקום הנמוך ביותר ביבשה בעולם.'],
+['מהו אגם המים המתוקים הגדול בישראל?',['הכנרת','ים המלח','הים האדום','אגם החולה'],'הכנרת היא אגם מים מתוקים. ים המלח מלוח מאוד.'],
+['איפה מסתיים נהר הירדן?',['בים המלח','בים התיכון','באילת','בחרמון'],'הירדן זורם מהצפון, עובר דרך הכנרת — ומסתיים בים המלח.'],
+['איזו עיר נמצאת על חוף הים האדום?',['אילת','חיפה','טבריה','באר שבע'],'אילת היא העיר הדרומית בישראל, על חוף מפרץ אילת 🐠.'],
+['איזה מדבר תופס יותר ממחצית השטח של ישראל?',['הנגב','סהרה','גובי','סיני'],'הנגב תופס יותר ממחצית שטחה של ישראל 🏜️.'],
+['למה קל לצוף בים המלח?',['כי יש בו המון מלח','כי המים חמים','כי הוא רדוד','כי יש בו גלים'],'המלח הופך את המים ל"כבדים", והם מחזיקים אותנו למעלה 🛟.'],
+['מה ההר הגבוה בעולם?',['האוורסט','הכרמל','החרמון','קילימנג׳רו'],'האוורסט, בהרי ההימלאיה, גבוה כמעט 9 קילומטרים 🏔️.'],
+['איזה נהר נחשב לארוך בעולם?',['הנילוס','הירדן','התמזה','הדנובה'],'הנילוס באפריקה (יש חוקרים שאומרים שהאמזונס ארוך יותר!).'],
+['מה המדבר החם הגדול בעולם?',['סהרה','הנגב','מדבר יהודה','מדבר סיני'],'הסהרה, בצפון אפריקה, הוא המדבר החם הגדול בעולם 🐪.'],
+['כמה זמן לוקח לכדור הארץ להקיף את השמש?',['שנה — בערך 365 ימים','יממה','חודש','שבוע'],'כדור הארץ מקיף את השמש פעם בשנה ☀️.'],
+['כמה זמן לוקח לכדור הארץ להסתובב סביב עצמו?',['יממה — 24 שעות','שבוע','חודש','שנה'],'סיבוב אחד סביב עצמו = יממה — וככה יש יום ולילה 🌗.'],
+['איזו עיר נמצאת על הר הכרמל, ליד הים?',['חיפה','אילת','ירושלים','צפת'],'חיפה בנויה על מורדות הכרמל, מול הים התיכון.'],
+['מכתש רמון נמצא...',['בנגב','בגליל','בגולן','בשרון'],'מכתש רמון, ליד מצפה רמון, הוא המכתש הגדול בנגב.']];
+const GEO=[
+{id:'g1',icon:'🌍',name:'יבשות ואוקיינוסים',desc:'7 יבשות, 5 אוקיינוסים, ומי גר איפה',color:'#2BB673',gens:fromBank(Q1,'g1'),n:8,learn:[
+ {t:'7 היבשות 🌍',v:tags(['🌏 אסיה (הגדולה)','🌍 אפריקה','🏰 אירופה','🌎 צפון אמריקה','🌎 דרום אמריקה','🦘 אוסטרליה (הקטנה)','🐧 אנטארקטיקה']),x:'יבשת = שטח יבשה ענק. ישראל נמצאת ב<b>אסיה</b>, באזור שנקרא "המזרח התיכון" — ממש ליד אפריקה ואירופה.'},
+ {t:'5 האוקיינוסים 🌊',v:tags(['השקט (הגדול)','האטלנטי','ההודי','הדרומי','הארקטי (הקטן)']),x:'בערך 70% מכדור הארץ מכוסים במים! לכן קוראים לו "הכוכב הכחול" 💙.'},
+ {t:'מי גר איפה? 🐨',x:'קנגורו וקואלה — אוסטרליה 🦘.<br>אריות וג׳ירפות בטבע — אפריקה 🦒.<br>פינגווינים קיסריים — אנטארקטיקה 🐧.<br>ובקוטב הצפוני? אין שם פינגווינים בכלל — יש דובי קוטב 🐻‍❄️!'}]},
+{id:'g2',icon:'🧭',name:'איך קוראים מפה',desc:'כיוונים, מקרא, קנה מידה וקו המשווה',color:'#E9C46A',gens:[...fromBank(Q2,'g2'),gMap,gMap,gMap,gScale,gScale],n:8,learn:[
+ {t:'שושנת הרוחות 🧭',v:`<div class="vrow">${compass(170)}</div>`,x:'ברוב המפות <b>הצפון למעלה</b>. לכן: דרום למטה, <b>מזרח ימינה</b>, <b>מערב שמאלה</b>.<br>טריק: השמש <b>זורחת במזרח</b> ו<b>שוקעת במערב</b> 🌅.'},
+ {t:'המקרא 🔑',v:tags(['🔵 כחול = מים','🟢 ירוק = אזור נמוך','🟤 חום = הרים','⭐ כוכב = עיר בירה']),x:'המקרא הוא "המילון" של המפה: הוא מסביר מה אומר כל סמל וכל צבע.'},
+ {t:'קנה מידה 📏',v:'<div class="bigx">1 ס״מ = 5 ק״מ</div>',steps:['במפה כתוב: כל 1 ס״מ במפה = 5 ק״מ במציאות','המרחק במפה בין שתי ערים: 3 ס״מ',`${X('3 × 5 = 15')} — כלומר 15 ק״מ במציאות 🚗`]},
+ {t:'קו המשווה וקווי הרוחב 🌐',x:'<b>קו המשווה</b> הוא קו דמיוני שמקיף את כדור הארץ באמצע, ומחלק אותו לחצי כדור צפוני ולחצי כדור דרומי.<br><b>קווי רוחב</b> מקבילים לקו המשווה, ו<b>קווי אורך</b> עוברים מקוטב לקוטב.<br>ישראל נמצאת בחצי הכדור הצפוני.'},
+ {t:'מפה מדינית ומפה פיזית 🗺️',x:'מפה <b>מדינית</b> מראה מדינות, גבולות וערים.<br>מפה <b>פיזית</b> מראה את פני השטח: הרים, נהרות, מישורים וימים.'}]},
+{id:'g3',icon:'🏛️',name:'מדינות וערי בירה',desc:'בירות, אתרים מפורסמים והשכנים שלנו',color:'#F4A259',gens:[...fromBank(Q3,'g3'),gCap,gCap,gCap,gCap,gCap],n:8,learn:[
+ {t:'מדינה ועיר בירה 🏛️',x:'עיר הבירה היא העיר שבה יושבת הממשלה של המדינה. למשל: פריז 🇫🇷, רומא 🇮🇹, לונדון 🇬🇧, טוקיו 🇯🇵, מדריד 🇪🇸.'},
+ {t:'מלכודות בירה! ⚠️',v:facts(['🇺🇸 ארצות הברית — <b>וושינגטון</b> (לא ניו יורק)','🇦🇺 אוסטרליה — <b>קנברה</b> (לא סידני)','🇨🇦 קנדה — <b>אוטווה</b> (לא טורונטו)','🇹🇷 טורקיה — <b>אנקרה</b> (לא איסטנבול)','🇧🇷 ברזיל — <b>ברזיליה</b> (לא ריו)']),x:'העיר הכי גדולה או הכי מפורסמת היא לא תמיד הבירה!'},
+ {t:'אתרים מפורסמים 🗼',v:facts(['🗼 מגדל אייפל — פריז, צרפת','🏛️ הקולוסיאום — רומא, איטליה','🔺 הפירמידות — מצרים','🧱 החומה הגדולה — סין','🗽 פסל החירות — ניו יורק','🕌 הטאג׳ מהאל — הודו'])},
+ {t:'השכנים של ישראל 🧭',x:'מצפון: <b>לבנון</b>. מצפון-מזרח: <b>סוריה</b>. ממזרח: <b>ירדן</b>. מדרום-מערב: <b>מצרים</b>.<br>וממערב — הים התיכון 🌊.'}]},
+{id:'g4',icon:'🎎',name:'מנהגים בעולם',desc:'אוכל, בגדים, חגים וריקודים',color:'#E76F51',gens:fromBank(Q4,'g4'),n:8,learn:[
+ {t:'כל מדינה והמנהגים שלה 🎎',x:'מנהגים הם דברים שאנשים עושים במסורת: איך אומרים שלום, מה אוכלים, מה לובשים ואיך חוגגים.'},
+ {t:'אסיה 🏮',v:facts(['🇯🇵 יפן: משתחווים לשלום, חולצים נעליים בבית, קימונו','🇨🇳 סין: ראש השנה הסיני, ריקוד הדרקון, מעטפות אדומות','🇮🇳 הודו: דיוואלי — חג האורות, סארי','🥢 בסין וביפן אוכלים עם מקלות'])},
+ {t:'אירופה 🏰',v:facts(['🇮🇹 איטליה: פיצה (מנאפולי!) ופסטה','🇳🇱 הולנד: טחנות רוח, צבעונים ואופניים','🎶 סקוטלנד: קילט וחמת חלילים','🇪🇸 ספרד: ריקוד פלמנקו','🇬🇷 יוון: שם התחילו המשחקים האולימפיים'])},
+ {t:'אמריקה ועוד 🌎',v:facts(['🇲🇽 מקסיקו: "יום המתים" הצבעוני','🇧🇷 ברזיל: קרנבל וסמבה בריו','🇺🇸 ארצות הברית: יום ההודיה עם תרנגול הודו','🇳🇿 ניו זילנד: ריקוד ההאקה של המאורים','❄️ האינואיטים: בתי שלג — איגלו'])}]},
+{id:'g5',icon:'🏔️',name:'ישראל ושיאי העולם',desc:'ים המלח, הנגב, האוורסט והנילוס',color:'#3A86FF',gens:fromBank(Q5,'g5'),n:8,learn:[
+ {t:'נופים בישראל 🇮🇱',v:facts(['🌊 ים המלח — המקום הנמוך ביותר ביבשה בעולם, ואפשר לצוף בו!','💧 הכנרת — אגם המים המתוקים הגדול בישראל','🏞️ נהר הירדן — זורם מהצפון ומסתיים בים המלח','🏜️ הנגב — מדבר שתופס יותר ממחצית ישראל','🐠 אילת — על חוף הים האדום','⛰️ הכרמל — הר ליד חיפה'])},
+ {t:'שיאי עולם 🏆',v:facts(['🏔️ ההר הגבוה: האוורסט (כמעט 9 ק״מ!)','🌊 האוקיינוס הגדול: השקט','🏞️ הנהר הארוך: הנילוס (יש שאומרים האמזונס)','🐪 המדבר החם הגדול: סהרה','🗺️ המדינה הגדולה: רוסיה'])},
+ {t:'כדור הארץ זז! 🌍',x:'כדור הארץ מסתובב סביב עצמו פעם ב<b>יממה</b> (24 שעות) — ככה יש יום ולילה 🌗.<br>והוא מקיף את השמש פעם ב<b>שנה</b> (בערך 365 ימים) ☀️.'}]}];
+
+/* ---------- GEOMETRY ---------- */
+const POLY=[[3,'משולש'],[4,'מרובע'],[5,'מחומש'],[6,'משושה'],[8,'מתומן']];
+function sPoly(){const t=pick(POLY);
+ if(Math.random()<.5)return{k:'pn'+t[0],type:'mc',p:'איך נקראת הצורה הזו?',v:shp(t[0],130),opts:mcT(t[1],shuffle(POLY.filter(q=>q!==t).map(q=>q[1])).slice(0,3)),ans:t[1],x:[`יש לה ${t[0]} צלעות — ולכן היא <b>${t[1]}</b>.`]};
+ return{k:'ps'+t[0],type:'kp',mode:'num',p:`כמה צלעות יש ל${t[1]}?`,v:shp(t[0],130),a:[t[0],1],x:[`ל${t[1]} יש ${t[0]} צלעות (וגם ${t[0]} קודקודים).`],h:'[ספרי|ספור] את הקווים הישרים'}}
+function sAngle(){const d=pick([30,45,60,75,90,90,110,120,135,150,180]),ty=d<90?'חדה':d===90?'ישרה':d<180?'קהה':'שטוחה';
+ return{k:'an'+d,type:'mc',p:'איזו זווית זו? 📐',v:angSVG(d),opts:mcT(ty,['חדה','ישרה','קהה','שטוחה'].filter(x=>x!==ty)),ans:`זווית ${ty}`,x:['חדה: פחות מ-90°. ישרה: בדיוק 90°. קהה: בין 90° ל-180°. שטוחה: בדיוק 180°.',`${X(`${d}°`)} — לכן זו זווית <b>${ty}</b>.`]}}
+function sTri3(){let a,b,c;do{a=ri(25,95);b=ri(25,120);c=180-a-b}while(c<15);
+ return{k:`t3${a}/${b}`,type:'kp',mode:'num',p:`במשולש יש זווית של ${X(a+'°')} וזווית של ${X(b+'°')}. כמה מעלות בזווית השלישית? 🔺`,v:shp('tri',110),a:[c,1],x:['סכום הזוויות במשולש = 180°',X(`180 − ${a} − ${b} = ${c}`)],h:'סכום הזוויות במשולש הוא 180°'}}
+function sQuad4(){let a,b,c,d;do{a=ri(60,130);b=ri(60,130);c=ri(60,130);d=360-a-b-c}while(d<40||d>170);
+ return{k:`q4${a}/${b}/${c}`,type:'kp',mode:'num',p:`במרובע יש זוויות של ${X(`${a}°, ${b}°, ${c}°`)}. כמה מעלות בזווית הרביעית?`,v:shp('trap',110),a:[d,1],x:['סכום הזוויות במרובע = 360°',X(`360 − ${a} − ${b} − ${c} = ${d}`)],h:'סכום הזוויות במרובע הוא 360°'}}
+function sPerim(){const sq=Math.random()<.3,a=ri(3,12),b=sq?a:ri(2,9);if(!sq&&a===b)return sPerim();const P_=2*(a+b);
+ return{k:`pr${a}/${b}`,type:'kp',mode:'num',p:`מה ה<b>היקף</b> של ה${sq?'ריבוע':'מלבן'}? (המידות בס״מ) 📏`,v:rectL(a,b),a:[P_,1],x:['היקף = סכום כל הצלעות מסביב.',sq?X(`${a} × 4 = ${P_}`):X(`${a} + ${b} + ${a} + ${b} = ${P_}`)],h:'[לכי|לך] מסביב לצורה ו[חברי|חבר] את כל הצלעות'}}
+function sArea(){const sq=Math.random()<.3,a=ri(2,12),b=sq?a:ri(2,9);
+ return{k:`ar${a}/${b}`,type:'kp',mode:'num',p:`מה ה<b>שטח</b> של ה${sq?'ריבוע':'מלבן'}? (בסמ״ר) 🟦`,v:rectL(a,b),a:[a*b,1],x:['שטח מלבן = אורך × רוחב',X(`${a} × ${b} = ${a*b}`)],h:'שטח = אורך × רוחב'}}
+function sAreaTri(){const b=2*ri(2,7),h=ri(2,10);
+ return{k:`at${b}/${h}`,type:'kp',mode:'num',p:'מה <b>שטח</b> המשולש? (בסיס וגובה בס״מ) 🔺',v:triBH(b,h),a:[b*h/2,1],x:['שטח משולש = בסיס × גובה ÷ 2',X(`${b} × ${h} ÷ 2 = ${b*h/2}`)],h:'בסיס × גובה, ואז לחלק ב-2'}}
+function sAreaPara(){const b=ri(3,10),h=ri(2,8);
+ return{k:`ap${b}/${h}`,type:'kp',mode:'num',p:'מה <b>שטח</b> המקבילית? (בסיס וגובה בס״מ) ▱',v:triBH(b,h,true),a:[b*h,1],x:['שטח מקבילית = בסיס × גובה (הגובה — הקו המקווקו!)',X(`${b} × ${h} = ${b*h}`)],h:'בסיס × גובה (לא הצלע המשופעת!)'}}
+function sRev(){const a=ri(3,10),b=ri(2,9);
+ return{k:`rv${a}/${b}`,type:'kp',mode:'num',p:`שטח של מלבן הוא <b>${a*b} סמ״ר</b>, והאורך שלו <b>${a} ס״מ</b>. מה הרוחב? 🤔`,a:[b,1],x:['אורך × רוחב = שטח, ולכן רוחב = שטח ÷ אורך',X(`${a*b} ÷ ${a} = ${b}`)],h:`איזה מספר כפול ${a} נותן ${a*b}?`}}
+const S1=[
+['לצורה עגולה בלי פינות קוראים...',['עיגול','משולש','ריבוע','מחומש'],'לעיגול אין צלעות ישרות ואין קודקודים — ולכן הוא לא מצולע.'],
+['לתמרור "עצור" יש צורה של...',['מתומן','משושה','מחומש','עיגול'],'התמרור "עצור" הוא מתומן — 8 צלעות 🛑.'],
+['התאים בכוורת של דבורים הם בצורת...',['משושה','ריבוע','עיגול','משולש'],'הדבורים בונות תאים בצורת משושה 🐝.'],
+['מה זה קודקוד?',['הנקודה שבה שתי צלעות נפגשות','הקו הארוך ביותר','האמצע של הצורה','צלע עקומה'],'קודקוד = "פינה" של הצורה.'],
+['צורה סגורה שכל הצלעות שלה ישרות נקראת...',['מצולע','עיגול','קו','נקודה'],'מצולע = צורה סגורה עם צלעות ישרות: משולש, מרובע, מחומש...'],
+['מצולע משוכלל הוא מצולע ש...',['כל הצלעות שלו שוות וכל הזוויות שלו שוות','יש לו 10 צלעות','יש לו צלע עקומה','אין לו קודקודים'],'למשל: ריבוע הוא מרובע משוכלל, ומשולש שווה צלעות הוא משולש משוכלל.'],
+['כמה קודקודים יש למשושה?',['6','4','8','5'],'במצולע יש אותו מספר של צלעות וקודקודים. משושה: 6 ו-6.']];
+const S2=[
+['כמה מעלות יש בזווית ישרה?',['90°','180°','45°','360°'],'זווית ישרה = 90°. כמו פינה של דף 📄.'],
+['זווית שגדולה מ-90° וקטנה מ-180° נקראת...',['קהה','חדה','ישרה','שטוחה'],'זווית קהה — "רחבה" יותר מזווית ישרה.'],
+['בשעה 3:00 בדיוק, המחוגים של השעון יוצרים זווית...',['ישרה','חדה','קהה','שטוחה'],'בשעה 3:00 מחוג אחד על 12 והשני על 3 — זווית ישרה 🕒.'],
+['בשעה 6:00 בדיוק, המחוגים יוצרים זווית...',['שטוחה','ישרה','חדה','קהה'],'בשעה 6:00 המחוגים בקו ישר — זווית שטוחה של 180° 🕕.'],
+['מה סכום הזוויות בכל משולש?',['180°','360°','90°','270°'],'בכל משולש, גדול או קטן — סכום הזוויות הוא 180°.'],
+['מה סכום הזוויות בכל מרובע?',['360°','180°','90°','400°'],'מרובע אפשר לחלק לשני משולשים: 180° + 180° = 360°.'],
+['כמה זוויות ישרות יש במלבן?',['4','2','1','0'],'בכל מלבן יש 4 זוויות ישרות.']];
+const S3=[
+['משולש שכל שלוש הצלעות שלו שוות נקרא...',['שווה צלעות','שווה שוקיים','ישר-זווית','שונה צלעות'],'שווה צלעות = 3 צלעות שוות.',shp('tri',110)],
+['כמה מעלות יש בכל זווית של משולש שווה צלעות?',['60°','90°','45°','180°'],'כל הזוויות שוות, וביחד 180°: 180 ÷ 3 = 60°.'],
+['משולש שיש בו שתי צלעות שוות נקרא...',['שווה שוקיים','שווה צלעות','קהה-זווית','שונה צלעות'],'שתי הצלעות השוות נקראות "שוקיים".',shp('tiso',110)],
+['משולש שיש בו זווית של 90° נקרא...',['ישר-זווית','חד-זווית','קהה-זווית','שווה צלעות'],'ישר-זווית = יש בו זווית ישרה אחת.',shp('tright',110)],
+['כמה זוויות ישרות יכולות להיות במשולש?',['אחת לכל היותר','שתיים','שלוש','ארבע'],'שתי זוויות ישרות כבר 180° — ולא נשאר מקום לזווית שלישית!'],
+['משולש שכל הזוויות שלו חדות נקרא...',['חד-זווית','קהה-זווית','ישר-זווית','שטוח'],'חד-זווית = כל 3 הזוויות קטנות מ-90°.'],
+['איזה משולש זה, לפי הזוויות?',['קהה-זווית','ישר-זווית','חד-זווית','שווה צלעות'],'יש בו זווית אחת גדולה מ-90° — ולכן הוא קהה-זווית.',shp('tobt',120)],
+['אפשר לבנות משולש מצלעות באורך 2, 3 ו-10 ס״מ?',['לא — 2 + 3 קטן מ-10','כן, תמיד','כן, אם מציירים לאט','רק אם 10 היא הבסיס'],'שתי הצלעות הקצרות ביחד חייבות להיות ארוכות מהצלע השלישית. 2 + 3 = 5, וזה פחות מ-10.']];
+const S4=[
+['מה זו מקבילית?',['מרובע עם 2 זוגות של צלעות מקבילות','מרובע עם זוג אחד בלבד של צלעות מקבילות','משולש עם צלעות שוות','מרובע בלי צלעות מקבילות'],'מקבילית = מרובע שבו כל זוג של צלעות נגדיות מקבילות.',shp('para',120)],
+['איזו צורה <b>אינה</b> מקבילית?',['טרפז','מלבן','ריבוע','מעוין'],'מלבן, ריבוע ומעוין הם כולם סוגים של מקבילית. לטרפז יש רק זוג אחד של צלעות מקבילות.'],
+['מלבן הוא מקבילית ש...',['כל הזוויות שלה ישרות','כל הצלעות שלה שוות','אין לה זוויות ישרות','יש לה 5 צלעות'],'מלבן = מקבילית עם 4 זוויות ישרות.'],
+['מעוין הוא מקבילית ש...',['כל הצלעות שלה שוות','כל הזוויות שלה ישרות','יש לה רק זוג אחד של צלעות מקבילות','האלכסונים שלה תמיד שווים'],'מעוין = מקבילית שכל 4 הצלעות שלה שוות.',shp('rhombus',110)],
+['ריבוע הוא גם...',['מלבן וגם מעוין','רק טרפז','משולש','לא מקבילית'],'לריבוע יש 4 זוויות ישרות (כמו מלבן) ו-4 צלעות שוות (כמו מעוין).'],
+['נכון או לא נכון: כל מלבן הוא ריבוע',['לא נכון','נכון'],'מלבן ארוך וצר הוא לא ריבוע. אבל כל ריבוע הוא מלבן!'],
+['נכון או לא נכון: כל ריבוע הוא מלבן',['נכון','לא נכון'],'לריבוע יש 4 זוויות ישרות — ולכן הוא מלבן (מיוחד).'],
+['בכל מקבילית, הצלעות הנגדיות...',['שוות זו לזו','מאונכות זו לזו','תמיד באורך 5','שונות זו מזו'],'במקבילית הצלעות הנגדיות מקבילות וגם שוות.'],
+['בכל מקבילית, הזוויות הנגדיות...',['שוות','תמיד ישרות','תמיד חדות','ביחד 90°'],'במקבילית הזוויות הנגדיות שוות זו לזו.'],
+['כמה זוגות של צלעות מקבילות יש לטרפז?',['1','2','0','4'],'לטרפז יש בדיוק זוג אחד של צלעות מקבילות (הבסיסים).',shp('trap',120)],
+['האלכסונים של כל מקבילית...',['חוצים זה את זה','תמיד שווים','תמיד מאונכים','לא נפגשים'],'במקבילית האלכסונים נפגשים בדיוק באמצע של כל אחד מהם.'],
+['באיזו צורה האלכסונים גם שווים וגם מאונכים זה לזה?',['ריבוע','מלבן ארוך','טרפז','מקבילית רגילה'],'בריבוע האלכסונים שווים (כמו במלבן) ומאונכים (כמו במעוין).'],
+['איזו צורה זו?',['דלתון','מעוין','טרפז','מלבן'],'לדלתון יש שני זוגות של צלעות שכנות שוות — והוא לא מקבילית.',shp('kite',110)],
+['איזו מהצורות היא מקבילית?',[shp('rect',80),shp('trap',80),shp('kite',80),shp('tri',80)],'המלבן הוא מקבילית: לו שני זוגות של צלעות מקבילות.']];
+const GEOM=[
+{id:'s1',icon:'🔷',name:'צורות ומצולעים',desc:'צלעות, קודקודים ושמות הצורות',color:'#3A86FF',gens:[...fromBank(S1,'s1'),sPoly,sPoly,sPoly,sPoly],n:8,learn:[
+ {t:'מצולעים — צורות עם צלעות ישרות',v:`<div class="vrow">${fig(shp(3,64),'משולש 3')}${fig(shp(4,64),'מרובע 4')}${fig(shp(5,64),'מחומש 5')}${fig(shp(6,64),'משושה 6')}${fig(shp(8,64),'מתומן 8')}</div>`,x:'<b>צלע</b> = קו ישר בצורה. <b>קודקוד</b> = הפינה שבה שתי צלעות נפגשות.<br>השם של המצולע מספר כמה צלעות יש לו!'},
+ {t:'מצולע משוכלל ⭐',x:'במצולע <b>משוכלל</b> כל הצלעות שוות וכל הזוויות שוות.<br>דוגמאות מהחיים: התמרור "עצור" 🛑 הוא מתומן משוכלל, והתאים בכוורת 🐝 הם משושים.'},
+ {t:'והעיגול? ⚪',v:`<div class="vrow">${shp('circle',90)}</div>`,x:'לעיגול אין צלעות ישרות ואין קודקודים — ולכן הוא <b>לא</b> מצולע.'}]},
+{id:'s2',icon:'📐',name:'זוויות',desc:'חדה, ישרה, קהה, שטוחה — וסכום זוויות',color:'#E9C46A',gens:[...fromBank(S2,'s2'),sAngle,sAngle,sAngle,sTri3,sQuad4],n:8,learn:[
+ {t:'מה זו זווית? 📐',v:`<div class="vrow">${angSVG(60)}</div>`,x:'זווית נוצרת כששני קווים יוצאים מאותה נקודה (הקודקוד). את הגודל שלה מודדים ב<b>מעלות</b> (°) בעזרת מד-זווית.'},
+ {t:'4 סוגי זוויות',v:`<div class="vrow">${fig(angSVG(45,false),'חדה — פחות מ-90°')}${fig(angSVG(90,false),'ישרה — 90°')}</div><div class="vrow">${fig(angSVG(130,false),'קהה — בין 90° ל-180°')}${fig(angSVG(180,false),'שטוחה — 180°')}</div>`},
+ {t:'סכום הזוויות 🧮',x:'במשולש: <b>180°</b>. במרובע: <b>360°</b>.',steps:['במשולש יש זוויות של 50° ו-60°. מה הזווית השלישית?','מחסירים מ-180: ' + X('180 − 50 − 60 = 70'),'הזווית השלישית: 70° 🎉']}]},
+{id:'s3',icon:'🔺',name:'משולשים',desc:'לפי הצלעות ולפי הזוויות',color:'#E76F51',gens:[...fromBank(S3,'s3'),sTri3,sTri3],n:8,learn:[
+ {t:'משולשים לפי הצלעות',v:`<div class="vrow">${fig(shp('tri',80),'שווה צלעות')}${fig(shp('tiso',80),'שווה שוקיים')}${fig(shp('tobt',80),'שונה צלעות')}</div>`,x:'<b>שווה צלעות</b> — 3 צלעות שוות (וכל זווית 60°).<br><b>שווה שוקיים</b> — 2 צלעות שוות.<br><b>שונה צלעות</b> — כל הצלעות שונות.'},
+ {t:'משולשים לפי הזוויות',v:`<div class="vrow">${fig(shp('tri',80),'חד-זווית')}${fig(shp('tright',80),'ישר-זווית')}${fig(shp('tobt',80),'קהה-זווית')}</div>`,x:'<b>חד-זווית</b> — כל הזוויות חדות.<br><b>ישר-זווית</b> — יש זווית של 90°.<br><b>קהה-זווית</b> — יש זווית גדולה מ-90°.'},
+ {t:'חוק המשולש 🧐',x:'שתי הצלעות הקצרות ביחד חייבות להיות <b>ארוכות</b> מהצלע השלישית — אחרת הן לא "נפגשות"!<br>3, 4, 5 ✅ (3+4=7 גדול מ-5)<br>2, 3, 10 ❌ (2+3=5 קטן מ-10)'}]},
+{id:'s4',icon:'▱',name:'מקבילית ומשפחתה',desc:'מלבן, מעוין, ריבוע, טרפז ודלתון',color:'#8E5BD9',gens:fromBank(S4,'s4'),n:8,learn:[
+ {t:'מה זו מקבילית? ▱',v:`<div class="vrow">${shp('para',150)}</div>`,x:'<b>מקבילית</b> = מרובע שבו <b>כל זוג של צלעות נגדיות מקבילות</b> (2 זוגות).<br>במקבילית: הצלעות הנגדיות שוות, הזוויות הנגדיות שוות, והאלכסונים חוצים זה את זה.'},
+ {t:'הבנות של המקבילית 👨‍👩‍👧',v:`<div class="vrow">${fig(shp('rect',80),'מלבן')}${fig(shp('rhombus',80),'מעוין')}${fig(shp('square',70),'ריבוע')}</div>`,x:'<b>מלבן</b> = מקבילית עם 4 זוויות ישרות.<br><b>מעוין</b> = מקבילית עם 4 צלעות שוות.<br><b>ריבוע</b> = גם מלבן וגם מעוין! 🤯<br>לכן: כל ריבוע הוא מלבן — אבל לא כל מלבן הוא ריבוע.'},
+ {t:'לא מקביליות: טרפז ודלתון',v:`<div class="vrow">${fig(shp('trap',90),'טרפז')}${fig(shp('kite',80),'דלתון')}</div>`,x:'<b>טרפז</b> — יש לו רק <b>זוג אחד</b> של צלעות מקבילות.<br><b>דלתון</b> — שני זוגות של צלעות <b>שכנות</b> שוות, כמו עפיפון 🪁.'},
+ {t:'אלכסונים ✖️',v:facts(['▱ מקבילית: חוצים זה את זה','▭ מלבן: חוצים זה את זה ושווים','◇ מעוין: חוצים זה את זה ומאונכים','◻️ ריבוע: גם שווים וגם מאונכים!'])}]},
+{id:'s5',icon:'📏',name:'היקף ושטח',desc:'מלבן, ריבוע, משולש ומקבילית',color:'#2BB673',gens:[sPerim,sPerim,sArea,sArea,sAreaTri,sAreaPara,sRev],n:8,learn:[
+ {t:'היקף = הדרך מסביב 🐜',v:`<div class="vrow">${rectL(6,3)}</div>`,x:'נמלה שהולכת מסביב למלבן עוברת: 6 + 3 + 6 + 3 = <b>18 ס״מ</b>.<br>היקף ריבוע = צלע × 4.'},
+ {t:'שטח = כמה ריבועים נכנסים 🟦',v:`<div class="vrow">${area(4,4,3,3,160,120)}</div>`,x:`במלבן של 4 על 3 נכנסים 12 ריבועים קטנים: ${X('4 × 3 = 12')} סמ״ר.<br>שטח מלבן = אורך × רוחב.`},
+ {t:'שטח משולש 🔺',v:`<div class="vrow">${triBH(8,5)}</div>`,x:`שטח משולש = <b>בסיס × גובה ÷ 2</b> (כי משולש הוא חצי ממלבן!).<br>${X('8 × 5 ÷ 2 = 20')}`},
+ {t:'שטח מקבילית ▱',v:`<div class="vrow">${triBH(6,4,true)}</div>`,x:`שטח מקבילית = <b>בסיס × גובה</b>. הגובה הוא הקו המקווקו — לא הצלע המשופעת!<br>${X('6 × 4 = 24')}`}]}];
+
+const SUBJECTS=[
+ {id:'math',icon:'🔢',name:'חשבון',desc:'שברים',color:'#FF7A45',worlds:MATH},
+ {id:'tanakh',icon:'📜',name:'תנ"ך',desc:'סיפורי התורה וספרי התנ"ך',color:'#C8963E',worlds:TANAKH},
+ {id:'geo',icon:'🌍',name:'גאוגרפיה',desc:'יבשות, מפות, מדינות ומנהגים',color:'#2BB673',worlds:GEO},
+ {id:'geom',icon:'📐',name:'גאומטריה',desc:'צורות, זוויות, מקבילית, שטח',color:'#3A86FF',worlds:GEOM}];
+const ALLW=SUBJECTS.flatMap(s=>s.worlds),MAXS=ALLW.length*3;
+
+const GOOD=['בום! [צדקת|צדקת]! 💥','[גאונה|גאון]! 🤩','זיגי עושה ריקוד חייזרים! 🕺👽','שלושת העיניים שלי בהלם! 👀','בול! 🎯','אש! 🔥','אפילו בגלקסיה שלי לא יודעים את זה! 🌌','טיל! 🚀','[מדהימה|מדהים]! ✨'];
+const BAD=['אוי! החללית סטתה מהמסלול 🛸','כמעט! בוא[י|] נראה איך פותרים','לא נורא, גם חייזרים מתבלבלים 😅','זיגי נפל מהכיסא… הנה ההסבר 🙈'];
+const TIPS=['היי {name}! [תעזרי|תעזור] לי לאסוף כוכבים כדי לתקן את החללית? 🚀⭐','בכוכב שלי אוכלים רק ¾ פיצה. הרבע האחרון הולך לחייזר השכן 🍕👾','ידעת? היונה של נח חזרה עם עלה זית 🕊️🌿','טריק: השמש זורחת במזרח ושוקעת במערב 🌅','כל ריבוע הוא מלבן — אבל לא כל מלבן הוא ריבוע! 🟦','חילוק שברים? משאירים, הופכים, כופלים! 🪄','בקוטב הצפוני אין פינגווינים. רק דובי קוטב 🐻‍❄️','[תלחצי|תלחץ] עליי לעוד טיפ 👆'];
+const RANKS=[[0,'[צוערת|צוער] חלל 🌱'],[6,'[חוקרת|חוקר] כוכבים 🔭'],[15,'[טייסת|טייס] חלל 🛸'],[25,'[קפטנית|קפטן] 🪐'],[36,'[מפקדת|מפקד] הגלקסיה 🌌'],[48,'[אלופת|אלוף] היקום 🏆'],[60,'[מלכת|מלך] הגלקסיה 👑']];
+
+/* ---------- storage ---------- */
+const KEY='zigi-academy-v1';let S={players:{},last:'',mute:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=()=>P?ALLW.reduce((s,w)=>s+(P.stars[w.id]||0),0):0;
+const rankOf=t=>{let r=RANKS[0];for(const x of RANKS)if(t>=x[0])r=x;return r};
+
+/* ---------- sound + fx ---------- */
+let ac=null;
+function beep(f,dur=.12,type='sine',vol=.15,when=0){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+const sGood=()=>{beep(660,.1,'triangle');beep(880,.18,'triangle',.15,.09)};
+const sBad=()=>beep(196,.28,'sawtooth',.07);
+const sWin=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.2,'triangle',.15,i*.12));
+const sTap=()=>beep(520,.04,'sine',.05);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=$('#fx'),cx=fx.getContext('2d');let parts=[],fxOn=false;
+function burst(n=120){if(reduce)return;const dpr=devicePixelRatio||1,W=innerWidth,Hh=innerHeight;fx.width=W*dpr;fx.height=Hh*dpr;
+ for(let i=0;i<n;i++)parts.push({x:W/2+(Math.random()-.5)*W*.5,y:Hh*.35,vx:(Math.random()-.5)*10,vy:-Math.random()*12-4,r:Math.random()*7+5,c:pick([A,B,'#FFC93C','#9BE15D','#fff','#FF7A45']),a:Math.random()*6,va:(Math.random()-.5)*.3,l:0});
+ if(!fxOn){fxOn=true;requestAnimationFrame(tick)}}
+function tick(){const dpr=devicePixelRatio||1;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
+ for(const p of parts){p.vy+=.33;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.l++;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+ parts=parts.filter(p=>p.y<innerHeight+30&&p.l<280);if(parts.length)requestAnimationFrame(tick);else{fxOn=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+function anim(el,c){el.classList.remove('hop','shake');void el.offsetWidth;el.classList.add(c)}
+let tT;function toast(h,ms=1300){const t=$('#toast');H(t,h);t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),ms)}
+
+/* ---------- navigation ---------- */
+let SUB=null,cur=null,screen='sWel';
+function show(id,title){screen=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+ $('#backBtn').hidden=id==='sWel'||id==='sSubj';$('#ttl').textContent=title||'האקדמיה של זיגי 👽';$('#main').scrollTop=0;
+ $('#starPill').hidden=!P;if(P)$('#starPill').innerHTML=AV(P.g)+' ⭐ '+total()}
+$('#backBtn').addEventListener('click',()=>{sTap();closeSheet();if(screen==='sWorlds')renderSubjects();else openSubject(SUB)});
+const sndUI=()=>$('#snd').textContent=S.mute?'🔇':'🔊';sndUI();
+$('#snd').addEventListener('click',()=>{S.mute=!S.mute;save();sndUI();sTap()});
+
+/* ---------- welcome ---------- */
+let selG='';
+$('#gpick').innerHTML=`<button class="btn gbtn" data-g="m">${BOY}<span>בן ⚽</span></button><button class="btn gbtn" data-g="f">${GIRL}<span>בת 🎨</span></button>`;
+const markG=()=>document.querySelectorAll('.gbtn').forEach(b=>b.classList.toggle('sel',b.dataset.g===selG));
+$('#gpick').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b)return;selG=b.dataset.g;markG();sTap();b.blur()});
+function renderWelcome(){P=null;const names=Object.keys(S.players);
+ $('#prevWrap').hidden=!names.length;
+ $('#prevP').innerHTML=names.map(n=>`<button class="btn pchip" data-n="${esc(n)}">${AV(S.players[n].g)}<span>${esc(n)}</span></button>`).join('');
+ if(S.last&&S.players[S.last]){$('#nameIn').value=S.last;selG=S.players[S.last].g}else{$('#nameIn').value='';selG=''}markG();show('sWel')}
+$('#prevP').addEventListener('click',e=>{const b=e.target.closest('.pchip');if(!b)return;sTap();login(b.dataset.n,S.players[b.dataset.n].g)});
+$('#nameIn').addEventListener('input',()=>{const n=$('#nameIn').value.trim();if(S.players[n]){selG=S.players[n].g;markG()}});
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#nameIn').blur();go()}});
+function go(){const n=$('#nameIn').value.trim().replace(/\s+/g,' ');
+ if(!n){anim($('#mWel'),'shake');toast('מה השם שלך? ✏️');$('#nameIn').focus();return}
+ if(!selG){anim($('#mWel'),'shake');toast('בן או בת? 🙂');return}
+ sTap();login(n,selG)}
+$('#goBtn').addEventListener('click',go);
+function login(n,g){if(!S.players[n]){S.players[n]={g,stars:{},best:{}};
+  try{const old=JSON.parse(localStorage.getItem('emily-fractions-v1')||'null');if(old&&old.stars&&n==='אמילי')['w1','w2','w3','w4','w5'].forEach((k,i)=>{if(old.stars[k])S.players[n].stars['m'+(i+1)]=old.stars[k];if(old.best&&old.best[k])S.players[n].best['m'+(i+1)]=old.best[k]})}catch(e){}}
+ P=S.players[n];P.g=g;P.name=n;S.last=n;save();tipI=0;renderSubjects()}
+
+/* ---------- subjects + worlds ---------- */
+let tipI=0;
+const starsHTML=n=>[0,1,2].map(i=>i<n?'<span>★</span>':'<span class="e">☆</span>').join('');
+const subStars=s=>s.worlds.reduce((a,w)=>a+(P.stars[w.id]||0),0);
+function renderSubjects(){const t=total(),r=rankOf(t),nx=RANKS.find(x=>x[0]>t);
+ H('#rankName','הדרגה שלך: '+r[1]);H('#rankNext',nx?`עוד ${nx[0]-t} ⭐ לדרגה "${nx[1]}"`:'הגעת לפסגה! זיגי יכול לחזור הביתה בזכותך 🚀👑');$('#rankBar').style.width=(t/MAXS*100)+'%';
+ H('#bubble',TIPS[tipI%TIPS.length]);
+ H('#subjs',SUBJECTS.map((s,i)=>{const st=subStars(s),mx=s.worlds.length*3;return`<button class="btn card subj" style="--wc:${s.color}" data-s="${i}"><span class="sico">${s.icon}</span><b>${s.name}</b><span class="sm">${s.desc}</span><span class="sm">⭐ ${st}/${mx}</span><span class="meter"><i style="width:${st/mx*100}%"></i></span></button>`}).join(''));
+ show('sSubj','שלום {name}! מה מתרגלים היום?'.replace('{name}',P.name))}
+$('#subjs').addEventListener('click',e=>{const b=e.target.closest('.subj');if(!b)return;sTap();openSubject(SUBJECTS[+b.dataset.s])});
+$('#mSubj').addEventListener('click',()=>{tipI++;H('#bubble',TIPS[tipI%TIPS.length]);anim($('#mSubj'),'hop');sTap()});
+$('#switchP').addEventListener('click',()=>{sTap();renderWelcome()});
+function openSubject(s){SUB=s;
+ H('#worlds',s.worlds.map((w,i)=>`<div class="card world" style="--wc:${w.color}"><div class="wico">${w.icon}</div><div><h3>${w.name}</h3><div class="sm">${w.desc}</div><div class="wst">${starsHTML(P.stars[w.id]||0)}</div></div><div class="wbtns">${w.learn?`<button class="btn sb" data-l="${i}">📖 הסבר</button>`:''}<button class="btn red sb" data-p="${i}">🎮 [שחקי|שחק]</button></div></div>`).join(''));
+ show('sWorlds',s.icon+' '+s.name)}
+$('#worlds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sTap();if(b.dataset.l)openLearn(SUB.worlds[+b.dataset.l]);else if(b.dataset.p)startQuiz(SUB.worlds[+b.dataset.p])});
+
+/* ---------- learn ---------- */
+let ls=0,sr=0;
+function openLearn(w){cur=w;ls=0;sr=0;renderLearn();show('sLearn',w.icon+' '+w.name)}
+function renderLearn(){const L=cur.learn,s=L[ls];
+ $('#lDots').innerHTML=L.map((_,i)=>`<i class="${i===ls?'on':''}"></i>`).join('');
+ H('#lTitle',s.t);H('#lViz',s.v||'');H('#lText',s.x||'');$('#lText').hidden=!s.x;
+ const st=s.steps||[];H('#lSteps',st.slice(0,sr).map(h=>`<li>${h}</li>`).join(''));$('#lSteps').hidden=!sr;
+ $('#stepBtn').hidden=sr>=st.length;H('#stepBtn',sr===0?'בוא[י|] נפתור 👇':'הצעד הבא 👇');
+ $('#lPrev').disabled=ls===0;$('#lPrev').style.opacity=ls===0?.4:1;
+ $('#lNext').textContent=ls===L.length-1?'יאללה לשאלות! 🎮':'הבא ←'}
+$('#stepBtn').addEventListener('click',()=>{sr++;sTap();renderLearn()});
+$('#lPrev').addEventListener('click',()=>{if(ls>0){ls--;sr=0;sTap();renderLearn();$('#main').scrollTop=0}});
+$('#lNext').addEventListener('click',()=>{sTap();if(ls<cur.learn.length-1){ls++;sr=0;renderLearn();$('#main').scrollTop=0}else startQuiz(cur)});
+
+/* ---------- quiz ---------- */
+let Q=null;const kp={n:'',d:'',f:'n',mode:'frac'};
+function startQuiz(w){cur=w;const order=shuffle(w.gens.slice()),list=[],keys=new Set();
+ for(let i=0;i<w.n;i++){let q,g=0;do{q=order[(i+g)%order.length]();g++}while(keys.has(q.k)&&g<25);keys.add(q.k);list.push(q)}
+ Q={list,i:0,score:0,correct:0,streak:0,res:[],lock:false,hint:false,retry:false,t0:0};show('sQuiz',w.icon+' '+w.name);renderQ()}
+const plain=h=>String(h).replace(/<[^>]+>/g,'');
+function renderQ(){const q=Q.list[Q.i];Q.lock=false;Q.hint=false;Q.retry=false;
+ $('#qDots').innerHTML=Q.list.map((_,i)=>`<i class="${Q.res[i]||(i===Q.i?'cur':'')}"></i>`).join('');
+ $('#qScore').textContent=Q.score+' נק׳';$('#qStreak').hidden=Q.streak<2;$('#qStreak').textContent='🔥 '+Q.streak;
+ $('#mQuiz').classList.remove('sad');H('#qPrompt',q.p);H('#qViz',q.v||'');H('#qExpr',q.e?X(q.e):'');
+ const mc=q.type==='mc';$('#qOpts').hidden=!mc;$('#qKP').hidden=mc;$('#checkBtn').hidden=mc;
+ if(mc){$('#qOpts').classList.toggle('one',q.opts.some(o=>plain(o.h).length>15));H('#qOpts',q.opts.map((o,i)=>`<button class="btn opt${o.t&&plain(o.h)?' txt':''}" data-i="${i}">${o.h}</button>`).join(''))}
+ else{kp.n='';kp.d='';kp.f='n';kp.mode=q.mode;renderKP()}
+ if(document.activeElement)document.activeElement.blur();$('#main').scrollTop=0;Q.t0=performance.now()}
+function renderKP(){const num=kp.mode==='num';$('#slN').textContent=kp.n;$('#slD').textContent=kp.d;$('#slD').hidden=num;$('#fbar').hidden=num;
+ $('#slN').classList.toggle('act',kp.f==='n');$('#slD').classList.toggle('act',kp.f==='d');
+ H('#ktip',num?'[הקלידי|הקלד] מספר':'[הקלידי|הקלד] מונה, ואז ⇅ למכנה<br>מספר שלם? [השאירי|השאר] מכנה ריק');
+ document.querySelector('.key[data-k="sw"]').style.visibility=num?'hidden':'visible'}
+$('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','del','0','sw'].map(k=>`<button class="btn key${k.length>1?' fn':''}" data-k="${k}">${k==='del'?'⌫':k==='sw'?'⇅':k}</button>`).join('');
+function press(k){if(Q.lock)return;sTap();if(k==='sw'){if(kp.mode==='frac')kp.f=kp.f==='n'?'d':'n'}
+ else if(k==='del'){if(kp[kp.f])kp[kp.f]=kp[kp.f].slice(0,-1);else if(kp.f==='d')kp.f='n'}
+ else if(kp[kp.f].length<3)kp[kp.f]+=k;renderKP()}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b){press(b.dataset.k);b.blur()}});
+$('#slN').addEventListener('click',()=>{kp.f='n';renderKP()});$('#slD').addEventListener('click',()=>{kp.f='d';renderKP()});
+document.addEventListener('keydown',e=>{if(screen!=='sQuiz')return;
+ if($('#sheet').classList.contains('show')){if(e.key==='Enter')nextQ();return}
+ if($('#qKP').hidden)return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='/'||e.key==='Tab'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();press('sw')}else if(e.key==='Enter')check()});
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||Q.lock)return;const q=Q.list[Q.i],o=q.opts[+b.dataset.i];
+ Q.lock=true;b.blur();b.classList.add(o.ok?'ok':'no');if(!o.ok)[...$('#qOpts').children].forEach((x,i)=>{if(q.opts[i].ok)x.classList.add('ok')});
+ setTimeout(()=>answer(o.ok,''),o.ok?150:650)});
+function check(){if(Q.lock)return;const q=Q.list[Q.i];
+ if(kp.n===''){anim($('#qKP'),'shake');toast('צריך לכתוב תשובה 🙂');return}
+ const n=parseInt(kp.n,10),d=kp.mode==='num'||kp.d===''?1:parseInt(kp.d,10);
+ if(d===0){toast('אי אפשר לחלק באפס! 🙈');return}
+ const[an,ad]=q.a,eq=n*ad===an*d;
+ if(eq&&q.simplest&&gcd(n,d)!==1){Q.retry=true;anim($('#mQuiz'),'shake');toast('כמעט! אפשר לצמצם עוד 😉',1800);return}
+ let note='';if(eq&&kp.mode==='frac'&&(gcd(n,d)!==1||n>d)&&d!==1)note='ובצורה הכי פשוטה: '+X(nice(n,d));
+ Q.lock=true;answer(eq,note)}
+$('#checkBtn').addEventListener('click',e=>{e.currentTarget.blur();check()});
+$('#hintBtn').addEventListener('click',e=>{e.currentTarget.blur();if(Q.lock||Q.hint)return;const q=Q.list[Q.i];Q.hint=true;sTap();
+ if(q.h){toast('💡 '+q.h,3200);return}
+ const btns=[...$('#qOpts').children],wrong=btns.filter((b,i)=>!q.opts[i].ok),k=Math.min(2,wrong.length-1);
+ shuffle(wrong).slice(0,k).forEach(b=>{b.disabled=true;b.classList.add('gone')});
+ toast(k?`💡 זיגי העלים ${k} תשובות לא נכונות 🪄`:'💡 [תחשבי|תחשוב] על ההסבר מהשיעור 😉',1800)});
+function answer(ok,note){const q=Q.list[Q.i],sec=(performance.now()-Q.t0)/1000,m=$('#mQuiz');
+ if(ok){Q.streak++;Q.correct++;Q.res[Q.i]='ok';
+  const pts=(Q.hint?60:100)+Math.max(0,Math.round(50-sec*3.5))*(cur.bonus||1)+Math.min(50,(Q.streak-1)*10)-(Q.retry?20:0);
+  Q.score+=pts;$('#qScore').textContent=Q.score+' נק׳';anim(m,'hop');sGood();if(Q.streak>=3&&Q.streak%3===0)burst(50);
+  toast(`${pick(GOOD)} <span dir="ltr">+${pts}</span>${Q.streak>=2?' 🔥'+Q.streak:''}${note?'<br><span style="font-size:16px">'+note+'</span>':''}`,note?2200:1200);
+  setTimeout(nextQ,note?2000:1100)}
+ else{Q.streak=0;Q.res[Q.i]='bad';m.classList.add('sad');anim(m,'shake');sBad();
+  H('#shTitle',pick(BAD));H('#shAns',q.ans||X(nice(q.a[0],q.a[1])));
+  H('#shSteps',q.x.map(h=>`<li>${h}</li>`).join(''));$('#sheet').classList.add('show');$('#dim').classList.add('show')}}
+function closeSheet(){$('#sheet').classList.remove('show');$('#dim').classList.remove('show')}
+function nextQ(){closeSheet();if(!Q||screen!=='sQuiz')return;Q.i++;if(Q.i>=Q.list.length)results();else renderQ()}
+$('#shNext').addEventListener('click',()=>{sTap();nextQ()});
+
+/* ---------- results ---------- */
+function results(){const n=Q.list.length,r=Q.correct/n,st=r>=.85?3:r>=.6?2:r>=.35?1:0,oldR=rankOf(total())[1];
+ const prevS=P.stars[cur.id]||0,prevB=P.best[cur.id]||0;if(st>prevS)P.stars[cur.id]=st;if(Q.score>prevB)P.best[cur.id]=Q.score;save();
+ H('#rTitle',['לא נורא! עוד סיבוב [ותצליחי|ותצליח] 💪','יפה! [את|אתה] בדרך הנכונה 🌟','מעולה! כמעט מושלם 🤩','מושלם! זיגי מתקן את החללית בזכותך 🚀'][st]);
+ $('#rStars').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'':'e'}" style="animation-delay:${.2+i*.25}s">${i<st?'★':'☆'}</span>`).join('');
+ $('#rCorrect').textContent=`${Q.correct}/${n}`;$('#rScore').textContent=Q.score;
+ $('#rBest').textContent=Q.score>prevB?'🎉 שיא חדש בנושא הזה!':`השיא שלך: ${prevB}`;
+ const idx=SUB.worlds.indexOf(cur),nw=SUB.worlds[idx+1];$('#rNextW').hidden=!(nw&&st>=2);if(nw)$('#rNextW').textContent=`לנושא הבא: ${nw.icon} ${nw.name} ←`;
+ show('sRes','סיום — '+cur.name);if(st>=2){burst(st===3?180:90);sWin()}
+ const nr=rankOf(total())[1];if(nr!==oldR)setTimeout(()=>{toast('דרגה חדשה! '+nr,2600);burst(120)},900)}
+$('#rHome').addEventListener('click',()=>{sTap();openSubject(SUB)});
+$('#rAgain').addEventListener('click',()=>{sTap();startQuiz(cur)});
+$('#rNextW').addEventListener('click',()=>{sTap();const nw=SUB.worlds[SUB.worlds.indexOf(cur)+1];if(nw.learn)openLearn(nw);else startQuiz(nw)});
+
+renderWelcome();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
